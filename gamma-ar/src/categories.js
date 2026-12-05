@@ -62,3 +62,10 @@ export function categoryFor({ typeName = "", name = "", objectType = "", props =
   if (type.includes("SPACE") || type.includes("BUILDINGSTOREY")) return "limite";
   return "autre";
 }
+
+/** Device type from the name or the properties: "T13", "T23"… Null when the file does not say. */
+export function deviceType({ name = "", type = "", tag = "", props = {} } = {}) {
+  const blob = `${name} ${type} ${tag} ${Object.values(props).join(" ")}`;
+  const match = blob.match(/\bT\s?(13|23)\b/i);
+  return match ? `T${match[1]}` : null;
+}

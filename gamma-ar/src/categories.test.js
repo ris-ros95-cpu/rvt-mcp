@@ -24,3 +24,12 @@ test("structure stays structure", () => {
   assert.equal(categoryFor({ typeName: "IFCSLAB" }), "dalle");
   assert.equal(categoryFor({ typeName: "IFCSPACE" }), "limite");
 });
+
+import { deviceType } from "./categories.js";
+
+test("device type is read from name or properties, never invented", () => {
+  assert.equal(deviceType({ name: "Prise T13 — sud 1" }), "T13");
+  assert.equal(deviceType({ name: "Prise", props: { Type: "t 23" } }), "T23");
+  assert.equal(deviceType({ name: "Prise cuisine" }), null);
+  assert.equal(deviceType({ name: "Prise T1300" }), null);
+});

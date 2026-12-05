@@ -564,6 +564,38 @@ export function createViewer(canvas, viewport) {
       });
       return items;
     },
+    /**
+     * Axis height from the model alone: centre of the element minus its storey's elevation (0 if no storey).
+     * Independent of the calage, so it stays true after the plan is moved.
+     */
+    axisHeight(object) {
+      const owner = elementOwner(object) || object;
+      const box = new THREE.Box3().setFromObject(owner);
+      if (box.isEmpty()) return null;
+      const centre = modelRoot.worldToLocal(box.getCenter(new THREE.Vector3()));
+      const storey = owner.userData.storey;
+      const storeys = content.children.find((child) => child.userData?.storeys)?.userData.storeys || [];
+      const elevation = storeys.find((s) => s.name === storey)?.elevation ?? 0;
+      return centre.y - elevation;
+    },
+    /** Name of the IfcSpace whose box holds the element's centre. Null if none. */
+    roomNameOf(object) {
+      const owner = elementOwner(object) || object;
+      const box = new THREE.Box3().setFromObject(owner);
+      if (box.isEmpty()) return null;
+      const centre = box.getCenter(new THREE.Vector3());
+      let found = null;
+      const seen = new Set();
+      content.traverse((mesh) => {
+        const space = elementOwner(mesh);
+        if (!space || seen.has(space) || !space.userData.isSpace) return;
+        seen.add(space);
+        if (found) return;
+        const room = new THREE.Box3().setFromObject(space).expandByScalar(0.05);
+        if (room.containsPoint(centre)) found = space.userData.name || null;
+      });
+      return found;
+    },
     listSpaces() {
       const spaces = [];
       const seen = new Set();

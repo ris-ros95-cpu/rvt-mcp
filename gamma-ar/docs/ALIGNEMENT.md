@@ -62,3 +62,7 @@ Si le fichier a des `IfcBuildingStorey`, le menu **Étage** filtre le plan par n
 ## QR de pièce
 
 Format `repere:room:v1:<GlobalId>`, où le GlobalId est celui de l'IfcSpace. Le GlobalId ne change pas à une nouvelle version du nom de la pièce, s'il est gardé à l'export. Une pièce inconnue dans le fichier ouvert est refusée avec un message. Le scan ne change ni le calage ni le lacet.
+
+## Fiche électrique
+
+Type, circuit, local, étage, hauteur d'axe et repère sont lus dans le fichier. À défaut, la hauteur d'axe est mesurée sur le modèle (centre de la boîte moins altitude du niveau), et le local est la pièce qui contient ce centre. Ces mesures ne dépendent pas du calage. « Hauteur calée » reste la hauteur dans la pièce après calage.

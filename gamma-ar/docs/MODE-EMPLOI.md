@@ -14,6 +14,15 @@ Repère sert à voir où seront les prises, les interrupteurs, les luminaires, l
 
 Si le IFC contient des étages, le menu **Étage** du Modèle n'affiche que ce niveau. **Tous les étages** remet tout. Les pièces pleines (IfcSpace) sont cachées par défaut, sinon elles masquent le reste : coche **Pièces pleines** pour les voir.
 
+## La fiche d'un élément
+
+Touche un élément, la fiche donne : nom, catégorie, type (T13, T23 quand le nom ou une propriété le dit), circuit, local, étage, hauteur d'axe, repère.
+
+Une donnée qui manque dans le fichier est écrite « absent du fichier » en gris. Repère ne l'invente pas.
+
+- **Hauteur d'axe** : si le fichier ne donne pas de hauteur, Repère la mesure sur le modèle : centre de l'élément moins l'altitude de son étage. Ça ne dépend pas du calage. C'est le centre de la boîte de l'appareil, pas l'origine du fichier.
+- **Local** : la pièce dont la boîte contient le centre de l'élément.
+
 ## Trouver une pièce
 
 Si le IFC contient les pièces, la section **Pièces** du Modèle liste chacune d'elles avec **Feuille QR**. Imprime la feuille, colle-la sur le plan papier, à côté du numéro de pièce.

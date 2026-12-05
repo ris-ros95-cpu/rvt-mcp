@@ -4,7 +4,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "./styles.css";
 import jsQR from "jsqr";
 import QRCode from "qrcode";
-import { CATEGORIES, categoryLabel, SWATCH } from "./categories.js";
+import { CATEGORIES, categoryLabel, deviceType, SWATCH } from "./categories.js";
 import { alignYaw, composeAlignment, horizontalDistance, sheetYaw } from "./align.js";
 import { notesToBcf, notesToPdf } from "./export-notes.js";
 import { probeOrientation, requestOrientationPermission, watchMotion } from "./orientation.js";
@@ -254,6 +254,12 @@ function worldBox(object) {
   };
 }
 
+/** Axis height from the model when the file has no property for it. */
+function axisLabel(object) {
+  const h = viewer.axisHeight(object);
+  return h == null ? "absente du fichier" : `${h.toFixed(2)} m (mesurée sur le modèle)`;
+}
+
 function renderInspector(object) {
   const panel = $("inspector");
   const body = $("inspector-body");
@@ -265,14 +271,16 @@ function renderInspector(object) {
   }
   panel.hidden = false;
   const data = object.userData || {};
+  const MISSING = "absent du fichier";
   const rows = [
     ["Nom", data.name || object.name],
     ["Catégorie", categoryLabel(data.category)],
-    ["Type", data.type],
-    ["Circuit", data.circuit],
-    ["Local", data.local],
-    ["Hauteur donnée", data.height],
-    ["Repère", data.tag],
+    ["Type", deviceType(data) || data.type || MISSING],
+    ["Circuit", data.circuit || MISSING],
+    ["Local", viewer.roomNameOf(object) || data.local || "non trouvé dans le fichier"],
+    ["Étage", data.storey || MISSING],
+    ["Hauteur d'axe", data.height || axisLabel(object)],
+    ["Repère", data.tag || MISSING],
     ["IFC", data.ifcType],
   ];
   const measured = worldBox(object);
@@ -289,6 +297,7 @@ function renderInspector(object) {
     dt.textContent = label;
     const dd = document.createElement("dd");
     dd.textContent = String(value);
+    if (value === MISSING || value.startsWith("non trouvé")) dd.className = "missing";
     body.append(dt, dd);
   }
   renderElements();

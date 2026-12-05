@@ -344,6 +344,7 @@ input[type="search"], textarea {
 #inspector dt { color: var(--muted); }
 
 #inspector dd { margin: 0; }
+#inspector dd.missing { color: var(--muted); font-style: italic; }
 
 .pad {
   display: grid;
