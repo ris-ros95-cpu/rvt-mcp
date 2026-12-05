@@ -57,3 +57,36 @@ test("a nudge slides the pivot without changing yaw", () => {
   assert.ok(Math.abs(got.y - 0.01) < 1e-9);
   assert.ok(Math.abs(got.z - 1.98) < 1e-9);
 });
+
+import { sheetYaw, yawFromDirection } from "./align.js";
+
+test("sheet +X on the floor gives the yaw that applyYaw maps back onto it", () => {
+  for (const deg of [-170, -60, 0, 25, 90, 179]) {
+    const yaw = (deg * Math.PI) / 180;
+    const dir = { x: Math.cos(yaw), z: -Math.sin(yaw) };
+    const got = yawFromDirection(dir.x, dir.z);
+    assert.ok(Math.abs(got - yaw) < 1e-9, `yaw ${deg}`);
+    const mapped = applyYaw({ x: 1, y: 0, z: 0 }, { yaw: got, x: 0, y: 0, z: 0 });
+    assert.ok(Math.abs(mapped.x - dir.x) < 1e-9 && Math.abs(mapped.z - dir.z) < 1e-9, `dir ${deg}`);
+  }
+});
+
+test("sheet yaw from four floor corners, sheet turned 30°", () => {
+  const yaw = Math.PI / 6;
+  const u = { x: Math.cos(yaw), z: -Math.sin(yaw) };
+  const v = { x: Math.sin(yaw), z: Math.cos(yaw) };
+  const c = { x: 2, z: 3 };
+  const at = (a, b) => ({ x: c.x + a * u.x + b * v.x, z: c.z + a * u.z + b * v.z });
+  const fit = sheetYaw({ topLeft: at(-0.1, 0.1), topRight: at(0.1, 0.1), bottomLeft: at(-0.1, -0.1), bottomRight: at(0.1, -0.1) });
+  assert.equal(fit.ok, true);
+  assert.ok(Math.abs(fit.yaw - yaw) < 1e-9);
+});
+
+test("sheet yaw refuses a tilted or unseen sheet", () => {
+  const p = (x, z) => ({ x, z });
+  assert.equal(sheetYaw({ topLeft: p(0, 0), topRight: p(0.2, 0), bottomLeft: p(0, 0.2), bottomRight: null }).reason, "no-floor");
+  assert.equal(sheetYaw({ topLeft: p(0, 0), topRight: p(0.02, 0), bottomLeft: p(0, 0.2), bottomRight: p(0.02, 0.2) }).reason, "too-small");
+  const tilted = sheetYaw({ topLeft: p(0, 0), topRight: p(0.2, 0), bottomLeft: p(0, 0.2), bottomRight: p(0.2, 0.5) });
+  assert.equal(tilted.ok, false);
+  assert.equal(tilted.reason, "tilted");
+});

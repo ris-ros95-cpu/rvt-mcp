@@ -50,7 +50,7 @@ Sans l'accès aux mouvements, cet avertissement ne s'affiche pas. Le plan décro
 
 ## QR du point zéro
 
-**Feuille QR du point zéro** imprime une feuille. Pose-la à plat sur le coin d'origine du plan, la flèche le long du mur (+X). Avec la caméra du chantier, viser cette feuille ramène l'origine du plan sur la feuille. Ça ne tourne pas le plan : le sens reste celui du dernier calage.
+**Feuille QR du point zéro** imprime une feuille. Pose-la à plat sur le coin d'origine du plan, la flèche « +X du plan » le long du mur. Avec la caméra du chantier, vise la feuille : l'origine du plan vient sur la feuille, et le sens suit la flèche. Tiens-la à plat, sinon Repère garde le sens d'avant et te le dit. Les anciennes feuilles (v1) posent seulement l'origine, le sens ne change pas.
 
 ## Notes
 

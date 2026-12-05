@@ -60,3 +60,36 @@ export function applyYaw(point, transform) {
     z: -point.x * sin + point.z * cos + transform.z,
   };
 }
+
+/**
+ * Yaw from the sheet's +X direction, measured on the floor (world XZ).
+ * Convention of applyYaw: local +X lands on (cos yaw, -sin yaw).
+ */
+export function yawFromDirection(dx, dz) {
+  return normalizeAngle(Math.atan2(-dz, dx));
+}
+
+/**
+ * Yaw of the printed sheet from its four QR corners, already projected on the floor.
+ * The QR top edge (topLeft → topRight) is the sheet's +X. Top and bottom edges are both
+ * used: if they disagree by more than 10°, the sheet is too tilted to trust and we refuse.
+ */
+export function sheetYaw({ topLeft, topRight, bottomLeft, bottomRight }) {
+  const pts = [topLeft, topRight, bottomLeft, bottomRight];
+  if (pts.some((p) => !p || !Number.isFinite(p.x) || !Number.isFinite(p.z))) {
+    return { ok: false, reason: "no-floor" };
+  }
+  const top = { dx: topRight.x - topLeft.x, dz: topRight.z - topLeft.z };
+  const bottom = { dx: bottomRight.x - bottomLeft.x, dz: bottomRight.z - bottomLeft.z };
+  const topLen = Math.hypot(top.dx, top.dz);
+  const bottomLen = Math.hypot(bottom.dx, bottom.dz);
+  if (topLen < 0.1 || bottomLen < 0.1) return { ok: false, reason: "too-small" };
+  const yawTop = yawFromDirection(top.dx, top.dz);
+  const yawBottom = yawFromDirection(bottom.dx, bottom.dz);
+  const spread = Math.abs(normalizeAngle(yawTop - yawBottom));
+  if (spread > (10 * Math.PI) / 180) return { ok: false, reason: "tilted", spreadDeg: (spread * 180) / Math.PI };
+  // Average the two unit vectors, so the 0/360 wrap does not bias the result.
+  const sx = Math.cos(yawTop) + Math.cos(yawBottom);
+  const sy = Math.sin(yawTop) + Math.sin(yawBottom);
+  return { ok: true, yaw: Math.atan2(sy, sx), spreadDeg: (spread * 180) / Math.PI };
+}

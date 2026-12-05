@@ -5,7 +5,7 @@ import "./styles.css";
 import jsQR from "jsqr";
 import QRCode from "qrcode";
 import { CATEGORIES, categoryLabel, SWATCH } from "./categories.js";
-import { alignYaw, composeAlignment, horizontalDistance } from "./align.js";
+import { alignYaw, composeAlignment, horizontalDistance, sheetYaw } from "./align.js";
 import { notesToBcf, notesToPdf } from "./export-notes.js";
 import { probeOrientation, requestOrientationPermission, watchMotion } from "./orientation.js";
 import { MOVED_COPY, probeImmersiveAR, TRACKING_COPY, trackingMode } from "./tracking.js";
@@ -23,7 +23,7 @@ import {
 import { Box3, Vector3 } from "three";
 import { createViewer } from "./viewer.js";
 
-const QR_TEXT = "repere:zero:v1";
+const QR_TEXT = "repere:zero:v2";
 const STEPS = ["modelA", "modelB", "worldA", "worldB"];
 const STEP_COPY = {
   modelA: "1/4 — Touche le premier coin sur le plan, ou prends l'origine.",
@@ -730,16 +730,44 @@ function startQrScan() {
     const code = jsQR(image.data, width, height, { inversionAttempts: "dontInvert" });
     if (!code || !code.data.startsWith("repere:zero")) return;
     const loc = code.location;
-    const cx = ((loc.topLeftCorner.x + loc.topRightCorner.x + loc.bottomRightCorner.x + loc.bottomLeftCorner.x) / 4) * (video.videoWidth / width);
-    const cy = ((loc.topLeftCorner.y + loc.topRightCorner.y + loc.bottomRightCorner.y + loc.bottomLeftCorner.y) / 4) * (video.videoHeight / height);
-    const point = viewer.floorPointFromVideo(cx, cy);
+    const toVideo = (p) => ({ x: p.x * (video.videoWidth / width), y: p.y * (video.videoHeight / height) });
+    const corner = (p) => {
+      const v = toVideo(p);
+      return viewer.floorPointFromVideo(v.x, v.y);
+    };
+    const c = toVideo({
+      x: (loc.topLeftCorner.x + loc.topRightCorner.x + loc.bottomRightCorner.x + loc.bottomLeftCorner.x) / 4,
+      y: (loc.topLeftCorner.y + loc.topRightCorner.y + loc.bottomRightCorner.y + loc.bottomLeftCorner.y) / 4,
+    });
+    const point = viewer.floorPointFromVideo(c.x, c.y);
     if (!point) return;
+    // v2 sheets carry the +X arrow: their yaw is measured. v1 sheets keep the current yaw.
+    const sheet = code.data === "repere:zero:v2"
+      ? sheetYaw({
+          topLeft: corner(loc.topLeftCorner),
+          topRight: corner(loc.topRightCorner),
+          bottomLeft: corner(loc.bottomLeftCorner),
+          bottomRight: corner(loc.bottomRightCorner),
+        })
+      : { ok: false, reason: "v1" };
     state.qrLock = performance.now() + 4000;
     state.pivotLocal = viewer.getDatum();
     state.pivotWorld = point;
     state.nudge = { ...state.nudge, x: 0, y: 0, z: 0 };
-    applyAlignment();
-    toast("Point zéro posé sur le QR. Le sens du plan ne change pas.");
+    if (sheet.ok) {
+      state.yaw = sheet.yaw;
+      state.flip = false;
+      state.nudge.yaw = 0;
+      applyAlignment();
+      toast("Point zéro et sens posés sur le QR.");
+    } else {
+      applyAlignment();
+      toast(
+        sheet.reason === "tilted"
+          ? "Point zéro posé. Feuille trop inclinée pour le sens : le sens reste celui d'avant. Tiens la feuille à plat."
+          : "Point zéro posé. Le sens ne change pas (feuille v1 ou non lisible).",
+      );
+    }
   }, 700);
 }
 

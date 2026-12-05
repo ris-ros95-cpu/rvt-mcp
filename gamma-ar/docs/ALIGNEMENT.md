@@ -42,7 +42,12 @@ Le USDZ (`AR iPhone / iPad`) est écrit en coordonnées du plan, sans le calage 
 
 Le dossier `ios/` contient un squelette ARKit qui refait le calage deux coins en natif. Il n'a jamais été compilé.
 
-Le QR `repere:zero:v1` déplace l'origine du modèle (ou le coin bas de la boîte englobante si le fichier n'a pas d'origine déclarée) sur le point de sol vu au centre du QR. Le lacet n'est pas modifié.
+Le QR déplace l'origine du modèle sur le point de sol vu au centre du QR. Deux formats :
+
+- `repere:zero:v1` (feuilles déjà imprimées) : seule l'origine bouge. Le lacet ne change pas.
+- `repere:zero:v2` (feuille actuelle, avec la flèche « +X du plan ») : le bord haut du QR est l'axe +X. Repère projette les quatre coins sur le sol. Il en tire le lacet, à condition que les bords haut et bas soient d'accord à 10° près. Au-delà, la feuille est trop inclinée, le lacet reste celui d'avant, et Repère le dit.
+
+Le lacet mesuré dépend du champ de vision de la caméra, que Repère ne connaît pas encore. Sur une simulation avec une feuille de taille réaliste, il s'écarte d'environ 6° d'une rotation de 30°. Non vérifié sur une vraie tablette : à contrôler avec la feuille à plat avant de s'y fier.
 
 ## Fichiers IFC
 
