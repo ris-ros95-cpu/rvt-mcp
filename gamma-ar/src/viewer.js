@@ -72,6 +72,8 @@ export function createViewer(canvas, viewport) {
   let elecOpacity = 1;
   let useFileColors = false;
   let pickMode = "inspect";
+  let storeyFilter = null;
+  let showSpaces = false;
   let presentation = "atelier";
   let orient = null;
   let eyeHeight = 1.6;
@@ -107,24 +109,6 @@ export function createViewer(canvas, viewport) {
   meter.add(meterLabel);
 
   const gltfLoader = new GLTFLoader();
-  let ifcApiPromise = null;
-
-  function readyIfcApi() {
-    if (!ifcApiPromise) {
-      ifcApiPromise = (async () => {
-        const { IfcAPI } = await import("web-ifc");
-        const api = new IfcAPI();
-        api.SetWasmPath("/wasm/", true);
-        await api.Init(undefined, true);
-        return api;
-      })().catch((error) => {
-        ifcApiPromise = null;
-        throw error;
-      });
-    }
-    return ifcApiPromise;
-  }
-
   function resize() {
     const w = viewport.clientWidth || 1;
     const h = viewport.clientHeight || 1;
@@ -166,6 +150,13 @@ export function createViewer(canvas, viewport) {
     return null;
   }
 
+  /** IfcSpace solids fill the room and hide the rest: hidden unless asked. Storey filter if a storey is picked. */
+  function storeShown(data) {
+    if (data.isSpace && !showSpaces) return false;
+    if (storeyFilter && data.storey !== storeyFilter) return false;
+    return true;
+  }
+
   function applyLook() {
     content.traverse((mesh) => {
       if (!mesh.isMesh || mesh.userData.helper) return;
@@ -194,7 +185,7 @@ export function createViewer(canvas, viewport) {
         material.depthWrite = material.opacity > 0.55;
       }
       material.transparent = material.opacity < 0.98;
-      mesh.visible = visibility[category] !== false;
+      mesh.visible = visibility[category] !== false && storeShown(mesh.userData);
     });
   }
 
@@ -565,9 +556,20 @@ export function createViewer(canvas, viewport) {
         const owner = elementOwner(object);
         if (!owner || seen.has(owner)) return;
         seen.add(owner);
-        items.push(owner);
+        if (storeShown(owner.userData)) items.push(owner);
       });
       return items;
+    },
+    storeys() {
+      return content.children.find((child) => child.userData?.storeys)?.userData.storeys || [];
+    },
+    setStorey(id) {
+      storeyFilter = id;
+      applyLook();
+    },
+    setShowSpaces(value) {
+      showSpaces = Boolean(value);
+      applyLook();
     },
     select(object) {
       selectObject(object);
@@ -589,17 +591,18 @@ export function createViewer(canvas, viewport) {
     },
     async loadBuffer(buffer, filename) {
       clearContent();
+      storeyFilter = null;
       const lower = filename.toLowerCase();
       if (lower.endsWith(".ifc")) {
-        const { ifcToGroup } = await import("./ifc-scene.js");
-        const api = await readyIfcApi();
-        const group = ifcToGroup(api, new Uint8Array(buffer), {
-          onProgress: (index, total) => {
-            const label = document.getElementById("busy-text");
-            if (label && total) label.textContent = `Lecture du IFC… ${index + 1} / ${total}`;
-          },
+        const { extractInWorker } = await import("./ifc-client.js");
+        const { buildIfcGroup } = await import("./ifc-scene.js");
+        const data = await extractInWorker(buffer, (index, total) => {
+          const label = document.getElementById("busy-text");
+          if (label && total) label.textContent = `Lecture du IFC… ${index + 1} / ${total}`;
         });
-        content.add(group);
+        const label = document.getElementById("busy-text");
+        if (label) label.textContent = "Construction du plan…";
+        content.add(buildIfcGroup(data));
       } else {
         const gltf = await new Promise((resolve, reject) => {
           gltfLoader.parse(buffer, "", resolve, reject);

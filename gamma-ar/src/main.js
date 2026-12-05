@@ -332,10 +332,41 @@ function download(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+function populateStoreys() {
+  const storeys = viewer.storeys();
+  const row = $("storey-row");
+  const select = $("storey-select");
+  select.replaceChildren();
+  row.hidden = storeys.length === 0;
+  if (!storeys.length) return;
+  const all = document.createElement("option");
+  all.value = "";
+  all.textContent = "Tous les étages";
+  select.append(all);
+  for (const storey of storeys) {
+    const option = document.createElement("option");
+    option.value = storey.name;
+    option.textContent = storey.name;
+    select.append(option);
+  }
+}
+
+$("storey-select").addEventListener("change", () => {
+  viewer.setStorey($("storey-select").value || null);
+  renderCategories();
+  renderElements();
+});
+$("show-spaces").addEventListener("change", () => {
+  viewer.setShowSpaces($("show-spaces").checked);
+  renderCategories();
+  renderElements();
+});
+
 async function openBuffer(buffer, filename, name) {
   busy("Ouverture du modèle…");
   try {
     await viewer.loadBuffer(buffer, filename);
+    populateStoreys();
     state.filename = filename;
     state.modelName = name || filename.replace(/\.[^.]+$/, "");
     state.modelId = filename.endsWith("atelier-demo.glb") ? "atelier-demo" : await fingerprint(buffer);

@@ -10,6 +10,10 @@ Repère sert à voir où seront les prises, les interrupteurs, les luminaires, l
 4. Sur iPad : bouton Partager, puis **Sur l'écran d'accueil**. L'icône Repère s'ouvre ensuite comme une application.
 5. Coupe le réseau pour vérifier : le plan doit toujours être là.
 
+## Étages et pièces
+
+Si le IFC contient des étages, le menu **Étage** du Modèle n'affiche que ce niveau. **Tous les étages** remet tout. Les pièces pleines (IfcSpace) sont cachées par défaut, sinon elles masquent le reste : coche **Pièces pleines** pour les voir.
+
 ## Voir seulement l'électricité
 
 Touche **Électricité seule**. Les murs deviennent un voile, les appareils restent pleins.

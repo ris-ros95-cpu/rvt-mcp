@@ -55,4 +55,4 @@ Le GLB doit être en mètres. Repère ne change pas l'échelle.
 - Safari sur iPad ne suit pas les pas. Le plan reste juste à l'endroit du calage, l'application le dit et détecte quand tu marches. Le suivi complet en page web demande WebXR (Android). Sur iPad, l'AR d'Apple (USDZ) suit les pas, avec un calage à la main sur deux piquets.
 - `ios/` est un squelette ARKit / RealityKit du calage deux coins. **Jamais compilé ni testé.**
 - Sans boussole (un ordinateur de bureau), le calage se fait dans la vue 3D. C'est le même calcul, sur un sol virtuel.
-- Un IFC lourd bloque l'onglet le temps de la lecture. Pour un gros bâtiment, passe par le script `ifc-to-glb.mjs` et n'emporte que l'électricité.
+- Un IFC lourd se lit dans un worker : l'onglet reste réactif et la barre affiche l'avancement. Pour un gros bâtiment, le script `ifc-to-glb.mjs` prépare un GLB plus léger, avec seulement l'électricité.

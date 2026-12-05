@@ -53,4 +53,8 @@ Le lacet mesuré dépend du champ de vision de la caméra, que Repère ne conna�
 
 web-ifc fournit une géométrie déjà en Y vers le haut. Les familles sont classées par le type IFC, puis par le nom (une prise nommée ainsi reste une prise même si le type est un proxy). Les jeux de propriétés sont lus quand ils sont portés par `IfcRelDefinesByProperties` : circuit, hauteur, local, et le reste de la fiche.
 
-Un solide d'espace (`IfcSpace`) est rangé dans **Limites de pièce** et peut être masqué : il remplit la pièce et cache le reste s'il reste opaque.
+La lecture se fait dans un worker (`src/ifc-worker.js`) : l'onglet reste réactif, et la barre affiche « Lecture du IFC… i / n ». Les meshes sont construits ensuite sur le fil principal (`src/ifc-scene.js`).
+
+Un IfcSpace est rangé dans **Limites de pièce**, masqué par défaut : il remplit la pièce et cache le reste. Case « Pièces pleines (IfcSpace) » pour l'afficher. web-ifc ne renvoie pas les espaces dans son flux : Repère les lit un par un.
+
+Si le fichier a des `IfcBuildingStorey`, le menu **Étage** filtre le plan par niveau, trié par altitude. Un élément sans étage est masqué quand un étage est choisi.
