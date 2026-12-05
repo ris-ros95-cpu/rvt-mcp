@@ -58,3 +58,7 @@ La lecture se fait dans un worker (`src/ifc-worker.js`) : l'onglet reste réacti
 Un IfcSpace est rangé dans **Limites de pièce**, masqué par défaut : il remplit la pièce et cache le reste. Case « Pièces pleines (IfcSpace) » pour l'afficher. web-ifc ne renvoie pas les espaces dans son flux : Repère les lit un par un.
 
 Si le fichier a des `IfcBuildingStorey`, le menu **Étage** filtre le plan par niveau, trié par altitude. Un élément sans étage est masqué quand un étage est choisi.
+
+## QR de pièce
+
+Format `repere:room:v1:<GlobalId>`, où le GlobalId est celui de l'IfcSpace. Le GlobalId ne change pas à une nouvelle version du nom de la pièce, s'il est gardé à l'export. Une pièce inconnue dans le fichier ouvert est refusée avec un message. Le scan ne change ni le calage ni le lacet.

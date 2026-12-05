@@ -367,6 +367,7 @@ async function openBuffer(buffer, filename, name) {
   try {
     await viewer.loadBuffer(buffer, filename);
     populateStoreys();
+    renderRooms();
     state.filename = filename;
     state.modelName = name || filename.replace(/\.[^.]+$/, "");
     state.modelId = filename.endsWith("atelier-demo.glb") ? "atelier-demo" : await fingerprint(buffer);
@@ -664,15 +665,28 @@ $("btn-usdz").addEventListener("click", async () => {
   }
 });
 
-$("btn-qr").addEventListener("click", async () => {
-  const svg = await QRCode.toString(QR_TEXT, {
+async function openQrSheet({ title, kicker, text, note }) {
+  const svg = await QRCode.toString(text, {
     type: "svg",
     margin: 1,
+    errorCorrectionLevel: "H",
     color: { dark: "#101418", light: "#ffffff" },
   });
+  $("qr-kicker").textContent = kicker;
+  $("qr-title").textContent = title;
+  $("qr-note").textContent = note;
   $("qr-svg").innerHTML = svg;
   $("qr-dialog").showModal();
-});
+}
+
+$("btn-qr").addEventListener("click", () =>
+  openQrSheet({
+    title: "Point zéro",
+    kicker: "Repère",
+    text: QR_TEXT,
+    note: "→ +X du plan, le long du mur",
+  }),
+);
 $("qr-close").addEventListener("click", () => $("qr-dialog").close());
 $("qr-print").addEventListener("click", () => {
   document.body.classList.add("printing");
@@ -743,6 +757,50 @@ function refreshNetwork() {
 window.addEventListener("online", refreshNetwork);
 window.addEventListener("offline", refreshNetwork);
 
+function openRoom(globalId) {
+  const info = viewer.focusRoom(globalId);
+  if (!info) {
+    toast("Pièce inconnue dans ce plan. Vérifie que c'est le bon fichier.");
+    return;
+  }
+  $("storey-select").value = info.storey || "";
+  renderCategories();
+  renderElements();
+  showTab("modele");
+  toast(`${info.name || "Pièce"} : ${info.count} élément${info.count > 1 ? "s" : ""}.`);
+}
+
+function renderRooms() {
+  const rooms = viewer.listSpaces();
+  const block = $("rooms-block");
+  const list = $("rooms-list");
+  list.replaceChildren();
+  block.hidden = rooms.length === 0;
+  for (const room of rooms) {
+    const item = document.createElement("li");
+    item.className = "element";
+    const name = document.createElement("span");
+    name.textContent = room.name || "Pièce";
+    const meta = document.createElement("span");
+    meta.className = "meta";
+    meta.textContent = room.storey || "";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "ghost";
+    button.textContent = "Feuille QR";
+    button.addEventListener("click", () =>
+      openQrSheet({
+        title: room.name || "Pièce",
+        kicker: room.storey || "Pièce",
+        text: `repere:room:v1:${room.globalId}`,
+        note: "Colle cette feuille sur le plan papier. Scan-la depuis Repère, en mode caméra.",
+      }),
+    );
+    item.append(name, meta, button);
+    list.append(item);
+  }
+}
+
 let scanTimer = 0;
 function startQrScan() {
   const canvas = document.createElement("canvas");
@@ -759,7 +817,13 @@ function startQrScan() {
     context.drawImage(video, 0, 0, width, height);
     const image = context.getImageData(0, 0, width, height);
     const code = jsQR(image.data, width, height, { inversionAttempts: "dontInvert" });
-    if (!code || !code.data.startsWith("repere:zero")) return;
+    if (!code) return;
+    if (code.data.startsWith("repere:room:v1:")) {
+      state.qrLock = performance.now() + 4000;
+      openRoom(code.data.slice("repere:room:v1:".length));
+      return;
+    }
+    if (!code.data.startsWith("repere:zero")) return;
     const loc = code.location;
     const toVideo = (p) => ({ x: p.x * (video.videoWidth / width), y: p.y * (video.videoHeight / height) });
     const corner = (p) => {

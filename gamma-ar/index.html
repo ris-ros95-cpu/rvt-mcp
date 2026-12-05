@@ -63,6 +63,10 @@
               <span>Étage</span>
               <select id="storey-select"></select>
             </label>
+            <section id="rooms-block" hidden>
+              <p class="eyebrow">Pièces</p>
+              <ul id="rooms-list"></ul>
+            </section>
             <label class="cat">
               <input id="show-spaces" type="checkbox" />
               <span>Pièces pleines (IfcSpace)</span>
@@ -178,10 +182,10 @@
 
     <dialog id="qr-dialog">
       <div class="qr-sheet">
-        <p class="eyebrow">Repère</p>
-        <h2>Point zéro</h2>
+        <p class="eyebrow" id="qr-kicker">Repère</p>
+        <h2 id="qr-title">Point zéro</h2>
         <div id="qr-svg"></div>
-        <p class="arrow">→ +X du plan, le long du mur</p>
+        <p class="arrow" id="qr-note">→ +X du plan, le long du mur</p>
         <p>Pose cette feuille à plat, au coin d'origine du plan. Puis, dans l'app, vise-la avec la caméra du chantier.</p>
       </div>
       <div class="row-actions no-print">

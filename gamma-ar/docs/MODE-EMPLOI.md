@@ -14,6 +14,14 @@ Repère sert à voir où seront les prises, les interrupteurs, les luminaires, l
 
 Si le IFC contient des étages, le menu **Étage** du Modèle n'affiche que ce niveau. **Tous les étages** remet tout. Les pièces pleines (IfcSpace) sont cachées par défaut, sinon elles masquent le reste : coche **Pièces pleines** pour les voir.
 
+## Trouver une pièce
+
+Si le IFC contient les pièces, la section **Pièces** du Modèle liste chacune d'elles avec **Feuille QR**. Imprime la feuille, colle-la sur le plan papier, à côté du numéro de pièce.
+
+Sur le chantier : **Caméra du chantier**, puis vise le QR. Repère ouvre la pièce : l'étage, la pièce cadrée (hors mode caméra) et la liste de ses éléments. Le QR est lisible même abîmé (correction d'erreur élevée), mais le numéro écrit à côté reste la solution de secours.
+
+Les feuilles de pièces ne calent pas le plan. Le calage se fait comme avant, en deux points.
+
 ## Voir seulement l'électricité
 
 Touche **Électricité seule**. Les murs deviennent un voile, les appareils restent pleins.

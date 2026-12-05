@@ -74,6 +74,7 @@ export function createViewer(canvas, viewport) {
   let pickMode = "inspect";
   let storeyFilter = null;
   let showSpaces = false;
+  let roomSet = null;
   let presentation = "atelier";
   let orient = null;
   let eyeHeight = 1.6;
@@ -185,7 +186,7 @@ export function createViewer(canvas, viewport) {
         material.depthWrite = material.opacity > 0.55;
       }
       material.transparent = material.opacity < 0.98;
-      mesh.visible = visibility[category] !== false && storeShown(mesh.userData);
+      mesh.visible = visibility[category] !== false && storeShown(mesh.userData) && (!roomSet || roomSet.has(elementOwner(mesh)));
     });
   }
 
@@ -264,7 +265,10 @@ export function createViewer(canvas, viewport) {
   }
 
   function frame() {
-    const box = new THREE.Box3().setFromObject(content);
+    frameBox(new THREE.Box3().setFromObject(content));
+  }
+
+  function frameBox(box) {
     if (box.isEmpty()) return;
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
@@ -556,9 +560,49 @@ export function createViewer(canvas, viewport) {
         const owner = elementOwner(object);
         if (!owner || seen.has(owner)) return;
         seen.add(owner);
-        if (storeShown(owner.userData)) items.push(owner);
+        if (storeShown(owner.userData) && (!roomSet || roomSet.has(owner))) items.push(owner);
       });
       return items;
+    },
+    listSpaces() {
+      const spaces = [];
+      const seen = new Set();
+      content.traverse((object) => {
+        const owner = elementOwner(object);
+        if (!owner || seen.has(owner) || !owner.userData.isSpace || !owner.userData.globalId) return;
+        seen.add(owner);
+        spaces.push({ globalId: owner.userData.globalId, name: owner.userData.name, storey: owner.userData.storey });
+      });
+      return spaces;
+    },
+    /** Opens one room: its storey, its elements (centre inside the room box), and frames it outside camera mode. */
+    focusRoom(globalId) {
+      let space = null;
+      const seen = new Set();
+      content.traverse((object) => {
+        const owner = elementOwner(object);
+        if (!owner || seen.has(owner)) return;
+        seen.add(owner);
+        if (!space && owner.userData.isSpace && owner.userData.globalId === globalId) space = owner;
+      });
+      if (!space) return null;
+      const room = new THREE.Box3().setFromObject(space);
+      const grown = room.clone().expandByScalar(0.3);
+      roomSet = new Set();
+      for (const owner of seen) {
+        if (owner === space || owner.userData.isSpace) continue;
+        const box = new THREE.Box3().setFromObject(owner);
+        if (!box.isEmpty() && grown.containsPoint(box.getCenter(new THREE.Vector3()))) roomSet.add(owner);
+      }
+      storeyFilter = space.userData.storey || null;
+      applyLook();
+      if (presentation === "atelier") frameBox(room);
+      selectObject(space);
+      return { name: space.userData.name, storey: storeyFilter, count: roomSet.size };
+    },
+    clearRoom() {
+      roomSet = null;
+      applyLook();
     },
     storeys() {
       return content.children.find((child) => child.userData?.storeys)?.userData.storeys || [];
