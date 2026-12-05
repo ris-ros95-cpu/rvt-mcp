@@ -51,6 +51,15 @@ Le détail est dans [ALIGNEMENT.md](ALIGNEMENT.md). En bref :
 6. **Inverser le sens** si le plan est retourné de l'autre côté du mur.
 7. Les boutons X, Z, Haut et les flèches de rotation corrigent sans changer l'échelle. Coche **Pas fin** pour 1 cm et 1°.
 
+## Corriger la dérive
+
+Après quelques pas, le plan peut glisser. Deux corrections, sans rechoisir le plan :
+
+- **Recaler un coin** : touche le sol à l'endroit réel du coin A. Le plan glisse, il ne tourne pas.
+- **Feuille QR** : vise la feuille du point zéro, en mode caméra. Le plan se repose sur la feuille, le sens reste le même.
+
+**Recaler** refait les deux coins si le plan est vraiment décalé.
+
 ## Caméra
 
 **Caméra du chantier** demande l'accès à la caméra, à l'orientation et aux mouvements, en une seule fois. Accepte les trois.

@@ -22,6 +22,10 @@ En dessous de 20 cm entre les deux coins, le calage est refusé : l'angle serait
 
 **Recaler** garde les deux coins du plan et redemande seulement les deux coins réels. C'est la correction de dérive : tu ne rechoisis pas le modèle, tu reposes les coins au sol.
 
+**Recaler un coin** ne demande qu'un point : le coin A du plan vient sur le point touché au sol. Le lacet et l'inversion ne changent pas. Le plan glisse, il ne tourne pas. C'est la correction à faire après quelques pas.
+
+**Le QR, après un calage**, ne change que la position : l'origine du plan vient sur la feuille. Le lacet reste. Le lacet de la feuille v2 n'est lu qu'au premier placement, quand il n'y a pas encore de calage. Une feuille inclinée ne bloque donc plus une correction de position.
+
 ## Caméra et suivi
 
 Trois cas, détectés au démarrage (`src/tracking.js`, `trackingMode`) :

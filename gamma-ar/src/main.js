@@ -26,6 +26,7 @@ import { createViewer } from "./viewer.js";
 const QR_TEXT = "repere:zero:v2";
 const STEPS = ["modelA", "modelB", "worldA", "worldB"];
 const STEP_COPY = {
+  recal1: "Recalage — Touche le sol à l'endroit réel du coin A. Le sens ne change pas.",
   modelA: "1/4 — Touche le premier coin sur le plan, ou prends l'origine.",
   modelB: "2/4 — Touche un second coin, le plus loin possible.",
   worldA: "3/4 — Touche le sol à l'endroit réel du premier coin.",
@@ -443,6 +444,10 @@ function useModelPoint(point) {
 
 viewer.onPick((hit) => {
   if (!state.step) return;
+  if (state.step === "recal1" && hit.space === "world") {
+    recalOneCorner(hit.point);
+    return;
+  }
   if (state.step === "modelA" && hit.space === "model") state.modelA = hit.point;
   else if (state.step === "modelB" && hit.space === "model") state.modelB = hit.point;
   else if (state.step === "worldA" && hit.space === "world") state.worldA = hit.point;
@@ -527,6 +532,23 @@ $("btn-flip").addEventListener("click", () => {
   state.flip = !state.flip;
   applyAlignment();
   viewer.frame();
+});
+
+/** Drift correction by one corner: the touched floor point becomes the calage pivot. Yaw and flip stay. */
+function recalOneCorner(point) {
+  state.pivotWorld = { ...point };
+  state.nudge = { ...state.nudge, x: 0, y: 0, z: 0 };
+  setStep(null);
+  applyAlignment();
+  toast("Coin recalé. Le sens ne change pas.");
+}
+
+$("btn-recal-one").addEventListener("click", () => {
+  if (!state.pivotLocal) {
+    toast("Cale d'abord le plan en deux points.");
+    return;
+  }
+  setStep("recal1");
 });
 
 $("btn-recal").addEventListener("click", () => {
@@ -845,8 +867,10 @@ function startQrScan() {
     });
     const point = viewer.floorPointFromVideo(c.x, c.y);
     if (!point) return;
-    // v2 sheets carry the +X arrow: their yaw is measured. v1 sheets keep the current yaw.
-    const sheet = code.data === "repere:zero:v2"
+    // Calage already done: the QR only corrects the position (drift). The yaw stays.
+    const hadCalage = Boolean(state.pivotLocal);
+    // v2 sheets carry the +X arrow: their yaw is measured on the first placement only.
+    const sheet = !hadCalage && code.data === "repere:zero:v2"
       ? sheetYaw({
           topLeft: corner(loc.topLeftCorner),
           topRight: corner(loc.topRightCorner),
@@ -858,7 +882,10 @@ function startQrScan() {
     state.pivotLocal = viewer.getDatum();
     state.pivotWorld = point;
     state.nudge = { ...state.nudge, x: 0, y: 0, z: 0 };
-    if (sheet.ok) {
+    if (hadCalage) {
+      applyAlignment();
+      toast("Plan recalé sur le QR. Le sens ne change pas.");
+    } else if (sheet.ok) {
       state.yaw = sheet.yaw;
       state.flip = false;
       state.nudge.yaw = 0;

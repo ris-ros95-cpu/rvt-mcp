@@ -90,3 +90,16 @@ test("sheet yaw refuses a tilted or unseen sheet", () => {
   assert.equal(tilted.ok, false);
   assert.equal(tilted.reason, "tilted");
 });
+
+test("one-corner recal keeps the yaw: the plan slides, it does not turn", () => {
+  const modelA = { x: 1, y: 0, z: 2 };
+  const modelB = { x: 4, y: 0, z: 2 };
+  const fit = alignYaw(modelA, modelB, { x: 5, y: 0, z: 5 }, { x: 5, y: 0, z: 8 });
+  const before = composeAlignment(modelA, { x: 5, y: 0, z: 5 }, fit.yaw);
+  const after = composeAlignment(modelA, { x: 7.3, y: 0, z: 1.2 }, fit.yaw);
+  const dBefore = { x: applyYaw(modelB, before).x - applyYaw(modelA, before).x, z: applyYaw(modelB, before).z - applyYaw(modelA, before).z };
+  const dAfter = { x: applyYaw(modelB, after).x - applyYaw(modelA, after).x, z: applyYaw(modelB, after).z - applyYaw(modelA, after).z };
+  assert.ok(Math.abs(dBefore.x - dAfter.x) < 1e-9 && Math.abs(dBefore.z - dAfter.z) < 1e-9);
+  const landed = applyYaw(modelA, after);
+  assert.ok(Math.abs(landed.x - 7.3) < 1e-9 && Math.abs(landed.z - 1.2) < 1e-9);
+});
