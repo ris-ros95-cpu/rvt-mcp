@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101418" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Repère" />
+    <title>Repère — plans électriques sur le chantier</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+  </head>
+  <body>
+    <div id="shell">
+      <header>
+        <div class="brand">
+          <span class="mark" aria-hidden="true"></span>
+          <div>
+            <p class="eyebrow">Chantier</p>
+            <h1>Repère</h1>
+          </div>
+        </div>
+        <div class="header-side">
+          <p id="model-name">Atelier démo</p>
+          <p id="net-status">Chargement</p>
+          <button id="btn-frame" type="button">Cadrer</button>
+        </div>
+      </header>
+
+      <div id="viewport">
+        <video id="cam" playsinline muted autoplay></video>
+        <canvas id="c"></canvas>
+        <div id="coach" hidden>
+          <p id="coach-kicker">Calage</p>
+          <p id="coach-text"></p>
+          <button id="coach-stop" type="button">Arrêter</button>
+        </div>
+        <p id="camera-note">
+          Le flux caméra est là, mais cet appareil ne donne pas son orientation. Le calage se fait dans la maquette.
+          Sur iPad, le modèle suit la rotation de la tablette.
+        </p>
+        <p id="tracking-line"></p>
+        <div id="moved-note" role="alert" hidden>
+          <p id="moved-text"></p>
+          <div class="row-actions">
+            <button id="moved-recal" type="button" class="primary">Recaler</button>
+            <button id="moved-ok" type="button" class="ghost">Je suis revenu</button>
+          </div>
+        </div>
+      </div>
+
+      <aside id="dock">
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab is-on" data-tab="modele" role="tab" aria-selected="true">Modèle</button>
+          <button type="button" class="tab" data-tab="calage" role="tab" aria-selected="false">Calage</button>
+          <button type="button" class="tab" data-tab="notes" role="tab" aria-selected="false">Notes</button>
+        </div>
+        <div class="dock-scroll">
+          <section id="panel-modele" role="tabpanel">
+            <div class="row-actions">
+              <button id="preset-all" type="button">Tout</button>
+              <button id="preset-gros" type="button">Gros œuvre</button>
+            </div>
+            <label class="slider">
+              <span>Voile des murs <strong id="opacity-value">28 %</strong></span>
+              <input id="opacity" type="range" min="0" max="0.6" step="0.02" value="0.28" />
+            </label>
+            <label class="check">
+              <input id="color-mode" type="checkbox" />
+              Couleurs du fichier
+            </label>
+            <div id="categories"></div>
+            <label class="search">
+              <span>Éléments</span>
+              <input id="element-filter" type="search" placeholder="Nom, circuit, local" />
+            </label>
+            <ul id="element-list"></ul>
+            <div id="inspector" hidden>
+              <h2>Élément</h2>
+              <dl id="inspector-body"></dl>
+              <button id="btn-note" type="button">Noter cet élément</button>
+            </div>
+          </section>
+
+          <section id="panel-calage" role="tabpanel" hidden>
+            <p class="lead">Deux coins sur le plan, les mêmes deux coins sur le sol. Le modèle se pose à l'échelle 1, sans être agrandi.</p>
+            <div class="row-actions">
+              <button id="use-datum" type="button">Origine du plan</button>
+              <button id="use-far" type="button">Coin opposé</button>
+            </div>
+            <p id="calage-readout" class="readout">Aucun calage pour l'instant.</p>
+            <div class="pad" aria-label="Correction manuelle">
+              <button type="button" data-nudge="z-" >Z −</button>
+              <button type="button" data-nudge="x-">X −</button>
+              <button type="button" data-nudge="x+">X +</button>
+              <button type="button" data-nudge="z+">Z +</button>
+              <button type="button" data-nudge="y+">Haut</button>
+              <button type="button" data-nudge="y-">Bas</button>
+              <button type="button" data-nudge="yaw-">↺</button>
+              <button type="button" data-nudge="yaw+">↻</button>
+            </div>
+            <label class="check">
+              <input id="nudge-fine" type="checkbox" />
+              Pas fin (1 cm, 1°)
+            </label>
+            <div class="row-actions">
+              <button id="btn-flip" type="button">Inverser le sens</button>
+              <button id="btn-recal" type="button">Recaler</button>
+            </div>
+            <button id="btn-reset-align" type="button" class="ghost">Effacer le calage</button>
+            <label class="slider">
+              <span>Hauteur des yeux <strong id="eye-value">1.60 m</strong></span>
+              <input id="eye-height" type="range" min="1.2" max="2" step="0.05" value="1.6" />
+            </label>
+            <p id="tracking-note" class="readout"></p>
+            <div class="row-actions">
+              <button id="btn-xr" type="button">AR suivi du déplacement</button>
+              <button id="btn-usdz" type="button">AR iPhone / iPad</button>
+            </div>
+            <a id="usdz-link" rel="ar" hidden>
+              <img src="/icon-180.png" alt="" width="1" height="1" />
+              Voir au sol
+            </a>
+            <button id="btn-qr" type="button" class="ghost">Feuille QR du point zéro</button>
+          </section>
+
+          <section id="panel-notes" role="tabpanel" hidden>
+            <p class="lead">Une note reste sur cet appareil, avec le modèle, même sans réseau.</p>
+            <ul id="notes-list"></ul>
+            <div class="row-actions">
+              <button id="btn-pdf" type="button">Exporter PDF</button>
+              <button id="btn-bcf" type="button">Exporter BCF</button>
+            </div>
+          </section>
+        </div>
+        <div class="dock-actions">
+          <button id="btn-open" type="button" class="primary">Ouvrir un plan</button>
+          <button id="btn-elec" type="button">Électricité seule</button>
+          <button id="btn-align" type="button">Caler en 2 points</button>
+          <button id="btn-camera" type="button">Caméra du chantier</button>
+        </div>
+      </aside>
+    </div>
+
+    <div id="xr-overlay">
+      <p id="xr-status">Vise le sol, puis touche l'écran pour poser le coin.</p>
+      <button id="xr-exit" type="button">Quitter l'AR</button>
+    </div>
+
+    <input id="file-input" type="file" accept=".glb,.gltf,.ifc,model/gltf-binary" hidden />
+
+    <dialog id="note-dialog">
+      <form>
+        <h2>Note de chantier</h2>
+        <p id="note-target"></p>
+        <textarea id="note-text" rows="4" placeholder="Ex. prise trop près du chambranle, à décaler de 15 cm"></textarea>
+        <label class="file-btn">
+          Ajouter une photo
+          <input id="note-photo" type="file" accept="image/*" capture="environment" />
+        </label>
+        <p id="note-photo-name"></p>
+        <div class="row-actions">
+          <button id="note-cancel" type="button" class="ghost">Annuler</button>
+          <button id="note-save" type="button" class="primary">Enregistrer</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="qr-dialog">
+      <div class="qr-sheet">
+        <p class="eyebrow">Repère</p>
+        <h2>Point zéro</h2>
+        <div id="qr-svg"></div>
+        <p class="arrow">→ +X du plan, le long du mur</p>
+        <p>Pose cette feuille à plat, au coin d'origine du plan. Puis, dans l'app, vise-la avec la caméra du chantier.</p>
+      </div>
+      <div class="row-actions no-print">
+        <button id="qr-print" type="button">Imprimer</button>
+        <button id="qr-close" type="button" class="ghost">Fermer</button>
+      </div>
+    </dialog>
+
+    <div id="busy" hidden>
+      <p id="busy-text">Chargement…</p>
+    </div>
+    <p id="toast" role="status" hidden></p>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

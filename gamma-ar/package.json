@@ -1,0 +1,28 @@
+{
+  "name": "repere",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "prepare:wasm": "node scripts/copy-wasm.mjs",
+    "predev": "node scripts/copy-wasm.mjs && node scripts/build-sample.mjs",
+    "prebuild": "node scripts/copy-wasm.mjs && node scripts/build-sample.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test src/*.test.js",
+    "ifc:glb": "node scripts/ifc-to-glb.mjs"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.5",
+    "@fontsource/ibm-plex-sans": "^5.2.5",
+    "jsqr": "^1.4.0",
+    "jszip": "^3.10.1",
+    "qrcode": "^1.5.4",
+    "three": "^0.170.0",
+    "web-ifc": "0.0.68"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

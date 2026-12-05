@@ -1,0 +1,20 @@
+# XcodeGen : `brew install xcodegen && xcodegen generate` puis ouvrir Repere.xcodeproj.
+name: Repere
+options:
+  bundleIdPrefix: ch.repere
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  Repere:
+    type: application
+    platform: iOS
+    sources: [Repere]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ch.repere.chantier
+        TARGETED_DEVICE_FAMILY: "1,2"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: "La caméra superpose le plan au chantier."
+        INFOPLIST_KEY_UIRequiredDeviceCapabilities: arkit
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        SWIFT_VERSION: "5.9"

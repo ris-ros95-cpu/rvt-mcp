@@ -1,0 +1,65 @@
+# Mode d'emploi — sur le chantier
+
+Repère sert à voir où seront les prises, les interrupteurs, les luminaires, les chemins de câbles et le tableau, par-dessus la pièce réelle.
+
+## Avant de partir
+
+1. Ouvre Repère une fois, avec du réseau (Wi-Fi du bureau).
+2. Touche **Ouvrir un plan** et choisis le fichier GLB ou IFC du lot électrique.
+3. Attends la fin du chargement. Le plan est alors enregistré dans la tablette.
+4. Sur iPad : bouton Partager, puis **Sur l'écran d'accueil**. L'icône Repère s'ouvre ensuite comme une application.
+5. Coupe le réseau pour vérifier : le plan doit toujours être là.
+
+## Voir seulement l'électricité
+
+Touche **Électricité seule**. Les murs deviennent un voile, les appareils restent pleins.
+
+Le curseur **Voile des murs** règle la transparence du gros œuvre. 0 %, les murs disparaissent. Tu peux aussi décocher une famille (prises, luminaires, etc.).
+
+Touche un nom dans la liste, ou touche l'objet dans la vue. La fiche donne le nom, le type, le circuit et la hauteur.
+
+## Poser le plan au bon endroit
+
+Le détail est dans [ALIGNEMENT.md](ALIGNEMENT.md). En bref :
+
+1. **Caler en 2 points**.
+2. Sur le plan, touche le premier coin (souvent l'angle de la pièce). Tu peux aussi toucher **Origine du plan**.
+3. Touche un second coin, loin du premier. **Coin opposé** prend l'angle le plus éloigné de la maquette.
+4. Sur le sol réel — ou sur le sol de la vue 3D si tu prépares au bureau — touche les deux mêmes coins, dans le même ordre.
+5. Lis l'écart. S'il dépasse une dizaine de centimètres, les deux coins ne sont pas les bons : recommence.
+6. **Inverser le sens** si le plan est retourné de l'autre côté du mur.
+7. Les boutons X, Z, Haut et les flèches de rotation corrigent sans changer l'échelle. Coche **Pas fin** pour 1 cm et 1°.
+
+## Caméra
+
+**Caméra du chantier** demande l'accès à la caméra, à l'orientation et aux mouvements, en une seule fois. Accepte les trois.
+
+Sur iPad, Safari ne mesure pas tes pas. Le plan suit la rotation de la tablette, pas tes déplacements. Il est juste seulement à l'endroit où tu as calé. L'onglet Calage le dit en une phrase.
+
+Si tu marches avec la tablette, Repère le remarque et affiche **Vous avez bougé**. Deux choix :
+
+- **Je suis revenu** : tu es de retour à l'endroit du calage.
+- **Recaler** : tu gardes les coins du plan et tu reposes seulement les deux coins au sol, d'où tu es.
+
+Sans l'accès aux mouvements, cet avertissement ne s'affiche pas. Le plan décroche quand même si tu bouges.
+
+## Suivre ses pas
+
+- **AR suivi du déplacement** : le téléphone mesure sa position. Le plan reste collé aux coins quand tu marches. Le bouton est grisé si l'appareil ne sait pas faire (aujourd'hui : iPad et iPhone en Safari, ordinateur).
+- **AR iPhone / iPad** : choisis d'abord les deux coins du plan. Le fichier contient alors deux piquets jaunes : le grand sur le coin A, le petit sur le coin B. Touche **Voir au sol**. Dans la vue AR d'Apple, fais glisser le plan pour mettre le grand piquet sur le coin A réel, puis tourne-le jusqu'à ce que le petit piquet tombe sur B. Le pincement ne change pas la taille : l'échelle reste 1. Ensuite tu peux marcher, l'AR d'Apple suit tes pas. Pas de liste des circuits ni de fiche dans cette vue.
+
+## QR du point zéro
+
+**Feuille QR du point zéro** imprime une feuille. Pose-la à plat sur le coin d'origine du plan, la flèche le long du mur (+X). Avec la caméra du chantier, viser cette feuille ramène l'origine du plan sur la feuille. Ça ne tourne pas le plan : le sens reste celui du dernier calage.
+
+## Notes
+
+Avec un élément sélectionné, **Noter cet élément**. Écris, ou prends une photo. Les notes restent sur la tablette.
+
+**Exporter PDF** donne la liste. **Exporter BCF** donne un fichier `.bcfzip` avec le texte et la photo, lisible par les outils BIM qui ouvrent le BCF 2.1.
+
+## Si ça ne s'affiche pas
+
+- Fichier `.gltf` accompagné d'un `.bin` : exporte un seul `.glb` depuis ton logiciel.
+- IFC très gros : convertis-le au bureau avec `node scripts/ifc-to-glb.mjs`, et n'emporte que l'électricité.
+- La page reste blanche : reviens en Wi-Fi une fois, rouvre Repère, puis retourne sur le chantier.
