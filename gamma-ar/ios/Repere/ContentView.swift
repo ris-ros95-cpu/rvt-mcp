@@ -31,22 +31,37 @@ final class Session: ObservableObject {
             message = "Fichier illisible. Utilisez le USDZ de Repère."
             return
         }
-        cornerA = base(of: entity.findEntity(named: "Piquet_A"), height: 2)
-        cornerB = base(of: entity.findEntity(named: "Piquet_B"), height: 1.2)
-        guard cornerA != nil, cornerB != nil else {
+        let poles = findPoles(in: entity)
+        guard let a = poles.a, let b = poles.b else {
             message = "Pas de piquets A et B dans ce fichier. Choisissez les deux coins dans Repère avant l'export."
             return
         }
+        cornerA = a
+        cornerB = b
         model = entity
         worldA = nil
         message = "Touchez le sol sur le coin réel A."
     }
 
-    private func base(of pole: Entity?, height: Float) -> SIMD3<Float>? {
-        guard let pole else { return nil }
-        var p = pole.position(relativeTo: nil)
-        p.y -= height / 2
-        return p
+    /// The USDZ exporter drops node names, so the poles are found by size:
+    /// 2 m tall (corner A) and 1.2 m tall (corner B), 4 cm wide. Returns the floor point under each pole.
+    private func findPoles(in root: Entity) -> (a: SIMD3<Float>?, b: SIMD3<Float>?) {
+        var a: SIMD3<Float>?
+        var b: SIMD3<Float>?
+        func walk(_ entity: Entity) {
+            if entity.components.has(ModelComponent.self) {
+                let bounds = entity.visualBounds(relativeTo: nil)
+                let size = bounds.extents
+                if abs(size.x - 0.04) < 0.01, abs(size.z - 0.04) < 0.01 {
+                    let base = SIMD3<Float>(bounds.center.x, bounds.min.y, bounds.center.z)
+                    if abs(size.y - 2.0) < 0.05 { a = base }
+                    if abs(size.y - 1.2) < 0.05 { b = base }
+                }
+            }
+            for child in entity.children { walk(child) }
+        }
+        walk(root)
+        return (a, b)
     }
 
     func tap(at point: CGPoint) {

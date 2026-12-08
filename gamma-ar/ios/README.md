@@ -9,7 +9,7 @@ Safari sur iPad ne donne pas la position de la tablette à une page web. La page
 ## Ce qu'il fait (sur le papier)
 
 1. Ouvre le USDZ exporté par Repère (bouton « AR iPhone / iPad » après avoir choisi les deux coins du plan). Le fichier est en coordonnées du plan, en mètres, avec deux piquets : `Piquet_A` (2 m) et `Piquet_B` (1,2 m).
-2. Lit la base des piquets : ce sont les coins A et B du plan.
+2. Repère les piquets par leur taille, pas par leur nom (l'exporteur USDZ ne garde pas les noms) : 2 m de haut pour A, 1,2 m pour B. Leur base est le coin A et le coin B du plan.
 3. Demande de toucher le sol sur le coin réel A, puis B (raycast ARKit sur plan horizontal).
 4. Calcule le lacet et la translation avec `Align.swift`, copie de `src/align.js`. Échelle 1, pas d'étirement. Affiche l'écart de distance.
 5. Pose le modèle sur une ancre monde. ARKit suit les pas.
@@ -27,7 +27,7 @@ Choisissez votre équipe de signature, branchez l'iPad, lancez. iOS 17 minimum.
 
 ## À vérifier au premier essai
 
-- `Entity.load` garde-t-il les noms `Piquet_A` et `Piquet_B` ? Sinon, lire les coins autrement (fichier JSON à côté du USDZ).
+- La détection des piquets par taille (`findPoles`) : vérifier que les deux piquets sont trouvés. Un message d'erreur sinon.
 - Le signe du lacet : poser A puis B, vérifier que B tombe sur le petit piquet. Si le plan part en miroir, comparer avec `src/align.test.js`.
 - La dérive sur 10 m de marche dans une pièce vide (murs blancs = peu de repères visuels pour ARKit).
 
