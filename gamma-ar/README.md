@@ -17,6 +17,14 @@ Le modèle reste à l'échelle 1. On ne l'agrandit pas pour « que ça rentre »
 
 Le mode d'emploi pour le chantier est dans [docs/MODE-EMPLOI.md](docs/MODE-EMPLOI.md). Le détail du calage est dans [docs/ALIGNEMENT.md](docs/ALIGNEMENT.md).
 
+## Visite 360° par lien
+
+`visite.html` ouvre une visite de point en point : maquette, plan d'étage, photos 360° projetées sur les murs du modèle, plan électrique par-dessus. `visite.html#piece-chambre` ouvre une pièce directement, c'est l'adresse mise dans le QR.
+
+La visite de démonstration (`public/visites/demo/`) est un appartement inventé avec des photos de synthèse. Deux erreurs de pose y sont cachées : une prise décalée de 18 cm et une boîte absente. Pour refaire les photos : `node scripts/render-photos-demo.mjs`.
+
+Pas testé : une vraie photo 360°, un vrai iPhone, un casque.
+
 ## Lancer
 
 ```bash

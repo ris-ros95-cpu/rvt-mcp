@@ -82,6 +82,28 @@ Sans l'accès aux mouvements, cet avertissement ne s'affiche pas. Le plan décro
 
 **Feuille QR du point zéro** imprime une feuille. Pose-la à plat sur le coin d'origine du plan, la flèche « +X du plan » le long du mur. Avec la caméra du chantier, vise la feuille : l'origine du plan vient sur la feuille, et le sens suit la flèche. Tiens-la à plat, sinon Repère garde le sens d'avant et te le dit. Les anciennes feuilles (v1) posent seulement l'origine, le sens ne change pas.
 
+## Visite par lien (visite.html)
+
+Rien à installer. Ouvre le lien, ou scanne le QR de la pièce avec l'appareil photo.
+
+- Glisse pour regarder. Touche un cercle au sol pour avancer.
+- Pousse le curseur vers **Plan** pour faire apparaître l'électricité dans la photo, puis les murs du modèle.
+- Touche un appareil pour lire son type, son circuit et sa hauteur d'axe.
+- **Mesurer** : touche deux points. La mesure se fait sur le modèle, pas sur la photo.
+- **Maquette** et **Plan** montrent l'étage. Touche un nom de pièce pour y entrer.
+
+La photo montre le chantier le jour de la prise de vue. Elle ne se met pas à jour toute seule.
+
+### Préparer une visite (au bureau)
+
+1. Prends les photos avec une caméra 360°, sur trépied, une à trois par pièce. Note l'emplacement sur le plan.
+2. Mets le modèle GLB et un `visite.json` dans `public/visites/<nom>/`. Pars de celui de `demo`.
+3. Ouvre `visite.html?v=<nom>&reglage`. Ajoute les points, choisis la photo de chacun.
+4. Tourne le sens de la photo jusqu'à ce que les angles de murs tombent sur ceux du modèle. Règle la hauteur et la position.
+5. Enregistre `visite.json` et range-le avec les photos à côté du modèle.
+
+Refais les photos à chaque étape de chantier. Une vieille photo trompe plus qu'elle n'aide.
+
 ## Notes
 
 Avec un élément sélectionné, **Noter cet élément**. Écris, ou prends une photo. Les notes restent sur la tablette.

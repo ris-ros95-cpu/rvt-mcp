@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Visite de chantier</title>
+    <meta name="claude:search" content="Visite 3D d'un appartement en chantier, dans le navigateur. On avance de point en point dans des photos 360°, on fait apparaître le plan électrique par-dessus, on touche une prise pour lire son circuit et sa hauteur, on mesure. Vues maquette, plan et visite, comme une visite immobilière virtuelle." />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101418" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="vue" tabindex="0" aria-label="Vue du chantier. Flèches gauche et droite pour tourner, haut pour avancer."></canvas>
+    <div id="etiquettes"></div>
+
+    <header>
+      <p id="nom">Visite</p>
+      <h1 id="piece">Chargement…</h1>
+      <p id="note" hidden></p>
+    </header>
+
+    <div id="bas">
+      <p id="consigne" role="status"></p>
+
+      <section id="fiche" class="carte" hidden>
+        <div class="tete"><h2 id="fiche-nom"></h2><button type="button" data-ferme="fiche">Fermer</button></div>
+        <dl id="fiche-corps"></dl>
+      </section>
+
+      <section id="pieces" class="carte" hidden>
+        <div class="tete"><h2>Pièces</h2><button type="button" data-ferme="pieces">Fermer</button></div>
+        <ul id="pieces-liste"></ul>
+      </section>
+
+      <section id="calques" class="carte" hidden>
+        <div class="tete"><h2>Calques</h2><button type="button" data-ferme="calques">Fermer</button></div>
+        <div id="calques-liste"></div>
+        <button id="casque" type="button" hidden>Ouvrir dans le casque</button>
+      </section>
+
+      <section id="reglage" class="carte" hidden>
+        <div class="tete"><h2>Réglage du point <span id="r-id"></span></h2></div>
+        <label class="fichier">Choisir la photo 360°<input id="r-photo" type="file" accept="image/jpeg,image/png,image/webp" /></label>
+        <label>Sens de la photo <output id="r-angle-v"></output><input id="r-angle" type="range" min="-180" max="180" step="0.5" /></label>
+        <label>Hauteur de l'objectif <output id="r-haut-v"></output><input id="r-haut" type="range" min="0.5" max="2.5" step="0.01" /></label>
+        <div class="grille">
+          <button type="button" data-pas="x,-0.02">X −</button><button type="button" data-pas="x,0.02">X +</button>
+          <button type="button" data-pas="z,-0.02">Z −</button><button type="button" data-pas="z,0.02">Z +</button>
+        </div>
+        <div class="grille deux">
+          <button id="r-ajout" type="button">Ajouter un point</button>
+          <button id="r-json" type="button">Enregistrer la visite</button>
+        </div>
+      </section>
+
+      <label id="melange"><span>Photo</span><input id="curseur" type="range" min="0" max="1" step="0.01" value="0.35" aria-label="De la photo au plan électrique" /><span>Plan</span></label>
+
+      <nav aria-label="Vues et outils">
+        <button type="button" data-vue="maquette" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3 21 8v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8" /></svg>Maquette</button>
+        <button type="button" data-vue="plan" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 12h6M14 12h6M12 4v5M12 15v5" /></svg>Plan</button>
+        <button type="button" data-vue="visite" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5" /><path d="M12 10.500v5M5 17.500c0-1.700 3-3 7-3s7 1.300 7 3-3 3-7 3-7-1.300-7-3z" /></svg>Visite</button>
+        <button type="button" id="b-mesure" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 15 15 3l6 6L9 21zM7 11l2 2M10 8l3 3M13 5l2 2" /></svg>Mesurer</button>
+        <button type="button" id="b-pieces" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 21V4h11v17M15 8h5v13M2 21h20M11 12.500v1" /></svg>Pièces</button>
+        <button type="button" id="b-calques" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 4 21 9l-9 5-9-5zM3 14l9 5 9-5" /></svg>Calques</button>
+      </nav>
+    </div>
+
+    <dialog id="qr">
+      <p id="qr-nom"></p>
+      <div id="qr-svg"></div>
+      <p>Imprime ce QR sur le plan papier ou colle-le à la porte. L'appareil photo du téléphone ouvre la pièce.</p>
+      <div class="grille deux"><button id="qr-imprime" type="button">Imprimer</button><button id="qr-ferme" type="button">Fermer</button></div>
+    </dialog>
+    <script type="module" src="./src/visite.js"></script>
+  </body>
+</html>

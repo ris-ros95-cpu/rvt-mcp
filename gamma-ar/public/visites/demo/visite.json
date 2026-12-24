@@ -1,0 +1,87 @@
+{
+  "nom": "Appartement démo",
+  "modele": "modele.glb",
+  "note": "Photos de synthèse, pas un vrai chantier. Deux erreurs de pose y sont cachées.",
+  "points": [
+    {
+      "id": "sejour-1",
+      "piece": "Séjour et cuisine",
+      "x": 1.7,
+      "z": 1.9,
+      "y": 0,
+      "hauteur": 1.5,
+      "photo": "sejour-1.jpg",
+      "angle": 0
+    },
+    {
+      "id": "sejour-2",
+      "piece": "Séjour et cuisine",
+      "x": 3.9,
+      "z": 3.5,
+      "y": 0,
+      "hauteur": 1.5,
+      "photo": "sejour-2.jpg",
+      "angle": 0
+    },
+    {
+      "id": "sejour-3",
+      "piece": "Séjour et cuisine",
+      "x": 1.8,
+      "z": 5.3,
+      "y": 0,
+      "hauteur": 1.5,
+      "photo": "sejour-3.jpg",
+      "angle": 0
+    },
+    {
+      "id": "couloir-1",
+      "piece": "Couloir",
+      "x": 6.05,
+      "z": 1.6,
+      "y": 0,
+      "hauteur": 1.5,
+      "photo": "couloir-1.jpg",
+      "angle": 0
+    },
+    {
+      "id": "couloir-2",
+      "piece": "Couloir",
+      "x": 6.05,
+      "z": 3.5,
+      "y": 0,
+      "hauteur": 1.5,
+      "photo": "couloir-2.jpg",
+      "angle": 0
+    },
+    {
+      "id": "couloir-3",
+      "piece": "Couloir",
+      "x": 6.05,
+      "z": 5.2,
+      "y": 0,
+      "hauteur": 1.5,
+      "photo": "couloir-3.jpg",
+      "angle": 0
+    },
+    {
+      "id": "chambre-1",
+      "piece": "Chambre",
+      "x": 8.4,
+      "z": 1.9,
+      "y": 0,
+      "hauteur": 1.5,
+      "photo": "chambre-1.jpg",
+      "angle": 0
+    },
+    {
+      "id": "eau-1",
+      "piece": "Salle d'eau",
+      "x": 8.4,
+      "z": 5.2,
+      "y": 0,
+      "hauteur": 1.5,
+      "photo": "eau-1.jpg",
+      "angle": 0
+    }
+  ]
+}

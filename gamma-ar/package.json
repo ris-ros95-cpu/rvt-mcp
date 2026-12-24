@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "prepare:wasm": "node scripts/copy-wasm.mjs",
-    "predev": "node scripts/copy-wasm.mjs && node scripts/build-sample.mjs",
-    "prebuild": "node scripts/copy-wasm.mjs && node scripts/build-sample.mjs",
+    "predev": "node scripts/copy-wasm.mjs && node scripts/build-sample.mjs && node scripts/build-visite-demo.mjs",
+    "prebuild": "node scripts/copy-wasm.mjs && node scripts/build-sample.mjs && node scripts/build-visite-demo.mjs",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
