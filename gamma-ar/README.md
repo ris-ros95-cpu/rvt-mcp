@@ -21,6 +21,12 @@ Le mode d'emploi pour le chantier est dans [docs/MODE-EMPLOI.md](docs/MODE-EMPLO
 
 `visite.html` ouvre une visite de point en point : maquette, plan d'étage, photos 360° projetées sur les murs du modèle, plan électrique par-dessus. `visite.html#piece-chambre` ouvre une pièce directement, c'est l'adresse mise dans le QR.
 
+`releve.html` part des photos seules, sans modèle : on touche les angles, les portes et les appareils sur des photos 360°, l'outil calcule les pièces, les assemble par les portes et ouvre la visite. Le calcul est dans `src/releve.js` et `src/photo360.js`, sans DOM ni Three.js, donc testé. Une visite issue d'un relevé garde les points touchés dans `visite.json` (`releve`) : les murs sont recalculés à l'ouverture, sans fichier GLB.
+
+`public/visites/releve/` est l'appartement de démonstration relevé à l'œil sur ses huit photos. `src/releve-demo.test.js` compare le résultat à l'appartement d'origine : cotes et positions des pièces à moins de 5 cm. Sur une vraie photo de chambre en basse définition (1024 px, appareil penché de 30°), l'écart était de 3 à 4 % sur les grands murs.
+
+`node scripts/publier-visite.mjs <dossier de la visite> <sortie>` prépare une visite seule à mettre en ligne, `--releve <sortie>` prépare l'outil de relevé.
+
 La visite de démonstration (`public/visites/demo/`) est un appartement inventé avec des photos de synthèse. Deux erreurs de pose y sont cachées : une prise décalée de 18 cm et une boîte absente. Pour refaire les photos : `node scripts/render-photos-demo.mjs`.
 
 Pas testé : une vraie photo 360°, un vrai iPhone, un casque.

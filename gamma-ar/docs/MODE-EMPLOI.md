@@ -94,7 +94,46 @@ Rien à installer. Ouvre le lien, ou scanne le QR de la pièce avec l'appareil p
 
 La photo montre le chantier le jour de la prise de vue. Elle ne se met pas à jour toute seule.
 
-### Préparer une visite (au bureau)
+Un cercle jaune entoure ce qui est **à poser**, un cercle rouge ce qui est **à déposer**. Dans **Calques**, décoche **Existant** pour ne voir que le travail à faire. Une hauteur suivie de « environ » est lue sur la photo : mesure avant de percer.
+
+## Relevé sur photos (releve.html)
+
+Tu n'as ni plan ni maquette. Tu fais des photos 360°, tu touches les angles, tu obtiens la maquette et la visite.
+
+### Sur place
+
+1. Prends une caméra 360° sur trépied, ou une application qui fait une vraie photo sphère 360° (image deux fois plus large que haute).
+2. Mets l'objectif à une hauteur connue, 1.50 m. Garde la même partout.
+3. Une photo au milieu de chaque pièce, portes ouvertes. Deux ou trois si la pièce dépasse 5 m, est en L, ou est encombrée.
+4. Mesure un mur par pièce au laser, et la hauteur de plafond. Note-les.
+5. Cage d'escalier : une photo par palier. Mesure la hauteur entre paliers.
+
+Le panoramique de l'iPhone n'est pas une photo 360° : il coupe le sol et le plafond. Il s'importe, mais les cotes sont moins sûres.
+
+### Dans l'outil
+
+1. **Ajouter la première photo**. Si les murs penchent : **Photo penchée**, puis le haut et le bas de deux arêtes verticales sur deux murs différents.
+2. **Angles** : fais le tour et touche chaque angle au sol. Zoome, un pixel compte. Angle caché par un meuble : touche-le au plafond. Puis **Plafond**, au-dessus d'un angle dont tu vois le sol.
+3. **Portes** : touche un coin en bas, puis le coin opposé en haut. Dans **Donne sur**, choisis la porte de la pièce voisine. Les pièces s'assemblent.
+4. **Appareils** : choisis la famille et l'état (existant, à poser, à déposer), puis touche l'endroit. Pour ce qui est à poser, saisis la hauteur d'axe.
+5. **Tracés** : touche chaque changement de direction du tube.
+6. **Plan** : touche un mur, donne sa cote au laser. Toute la pièce se recale. Pour un palier, saisis le niveau du sol.
+7. **Voir la visite**, puis **Enregistrer**. Le fichier `.zip` contient le relevé et les photos.
+
+### Ce que ça vaut
+
+- Quelques centimètres sur une pièce de 4 m avec une bonne photo. L'erreur grandit vite avec la distance.
+- C'est assez pour comprendre, préparer et compter. Pas pour commander une pièce sur mesure ni percer sans contrôler.
+- Les meubles sont peints sur les murs et le sol, ils n'ont pas de volume. Les marches d'escalier ne sont pas modélisées.
+- L'outil ne reconnaît rien tout seul. Un appareil non pointé n'existe pas dans la maquette.
+
+Demande l'accord de l'occupant avant de partager les photos d'un logement. Ne mets jamais un lieu réel dans ce dépôt, il est public.
+
+### Mettre une visite en ligne
+
+`node scripts/publier-visite.mjs <dossier du .zip ouvert> <sortie>` prépare un dossier autonome avec cette seule visite.
+
+### Préparer une visite sur un modèle existant (au bureau)
 
 1. Prends les photos avec une caméra 360°, sur trépied, une à trois par pièce. Note l'emplacement sur le plan.
 2. Mets le modèle GLB et un `visite.json` dans `public/visites/<nom>/`. Pars de celui de `demo`.

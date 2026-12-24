@@ -3,6 +3,8 @@
  * Directions : angle = atan2(z, x). 0 regarde +X, 90° regarde +Z.
  * Photo 360° : image 2:1, horizon droit. Le centre de l'image regarde `angle` (en degrés), la droite va vers +Z.
  */
+import { inside } from "./releve.js";
+
 const TAU = Math.PI * 2;
 
 export function directionToUV({ x, y, z }, angleDeg = 0) {
@@ -20,11 +22,10 @@ export function slug(text) {
     .replace(/^-+|-+$/g, "");
 }
 
-/** Pièce qui contient le point. rooms : [{ name, min, max }]. */
+/** Pièce qui contient le point. rooms : [{ name, min, max, poly? }]. Le contour départage deux pièces dont les boîtes se chevauchent. */
 export function roomAt(rooms, p, margin = 0) {
-  return (
-    rooms.find((r) => ["x", "y", "z"].every((k) => p[k] >= r.min[k] - margin && p[k] <= r.max[k] + margin)) || null
-  );
+  const near = rooms.filter((r) => ["x", "y", "z"].every((k) => p[k] >= r.min[k] - margin && p[k] <= r.max[k] + margin));
+  return near.find((r) => r.poly && inside(r.poly, [p.x, p.z])) || near.find((r) => margin > 0 || !r.poly) || null;
 }
 
 /** Un point au centre de chaque pièce, quand la visite n'en donne pas. */
@@ -43,7 +44,7 @@ const num = (v, fallback) => (Number.isFinite(v) ? v : fallback);
 /** Lit visite.json. Lève une phrase lisible si le fichier est inutilisable. */
 export function readVisite(json) {
   if (!json || typeof json !== "object") throw new Error("Le fichier de la visite est vide.");
-  if (!json.modele) throw new Error("Le fichier de la visite ne donne pas le modèle.");
+  if (!json.modele && !json.releve) throw new Error("Le fichier de la visite ne donne pas le modèle.");
   const ids = new Set();
   const points = (json.points || []).map((p, i) => {
     if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) throw new Error(`Le point ${p.id || i + 1} n'a pas de position.`);
@@ -52,7 +53,7 @@ export function readVisite(json) {
     ids.add(id);
     return { id, piece: p.piece || null, x: p.x, y: num(p.y, 0), z: p.z, hauteur: num(p.hauteur, 1.5), photo: p.photo || null, angle: num(p.angle, 0) };
   });
-  return { nom: json.nom || "Visite", modele: json.modele, note: json.note || "", points };
+  return { nom: json.nom || "Visite", modele: json.modele, releve: json.releve || null, note: json.note || "", points };
 }
 
 /**

@@ -71,6 +71,6 @@ self.addEventListener("fetch", (event) => {
 export default defineConfig({
   server: { host: "127.0.0.1", port: 5173, strictPort: true },
   preview: { host: "127.0.0.1", port: 4173, strictPort: true },
-  build: { target: "es2022", rollupOptions: { input: ["index.html", "visite.html"] } },
+  build: { target: "es2022", rollupOptions: { input: ["index.html", "visite.html", "releve.html"] } },
   plugins: [precache()],
 });

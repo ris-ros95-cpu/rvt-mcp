@@ -7,13 +7,15 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { CSS2DObject, CSS2DRenderer } from "three/addons/renderers/CSS2DRenderer.js";
 import QRCode from "qrcode";
 import { CATEGORIES, categoryLabel, deviceType, ELECTRICAL, SWATCH } from "./categories.js";
+import { ETATS, pointsFromReleve, solveReleve } from "./releve.js";
+import { sceneFromReleve } from "./releve-scene.js";
 import { firstLook, measureText, nearestPoint, nextPoint, pointsFromRooms, readVisite, roomAt, slug } from "./visite-points.js";
 
 const $ = (id) => document.getElementById(id);
 const canvas = $("vue");
 const query = new URLSearchParams(location.search);
 const editing = query.has("reglage");
-const dossier = `./visites/${(query.get("v") || "demo").replace(/[^\w-]/g, "")}/`;
+const dossier = `./visites/${(query.get("v") || document.documentElement.dataset.visite || "demo").replace(/[^\w-]/g, "")}/`;
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const up = new THREE.Vector3(0, 1, 0);
 
@@ -44,6 +46,7 @@ const state = {
   zoom: 1,
   mix: 0.35,
   hidden: new Set(),
+  hiddenEtat: new Set(),
   selected: null,
   measuring: false,
   measure: [],
@@ -141,6 +144,8 @@ function roomMaterial(uniforms) {
       uniform sampler2D tex; uniform vec3 at,lo,hi,base; uniform float angle,has,planMix;
       void main(){
         if(any(lessThan(vW,lo-vec3(.03,.06,.03)))||any(greaterThan(vW,hi+vec3(.03,-.002,.03)))) discard;
+        // La photo ne voit pas le dos des murs : on ne l'y colle pas.
+        if(has>.5&&dot(normale(),at-vW)<0.) discard;
         vec3 plein=base*ombre();
         gl_FragColor=vec4(mix(mix(plein,photo(tex,at,angle),has),plein,planMix),1.);
         #include <colorspace_fragment>
@@ -201,6 +206,22 @@ function boxOf(mesh) {
   return new THREE.Box3().setFromObject(mesh);
 }
 
+/** Ce qui reste à faire se voit de loin : cercle jaune à poser, cercle rouge à déposer. L'existant n'en a pas. */
+const ETAT_TEINTE = { "à poser": "#ffd23f", "à déposer": "#ff3b3b" };
+function markEtat(mesh) {
+  const { etat, surface } = mesh.userData;
+  if (!ETAT_TEINTE[etat] || !surface) return;
+  const { width, height, depth } = mesh.geometry.parameters;
+  const flat = surface !== "mur";
+  const r = Math.hypot(width, flat ? depth : height) / 2 + 0.03;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r, r + 0.025, 40), new THREE.MeshBasicMaterial({ color: ETAT_TEINTE[etat], side: THREE.DoubleSide }));
+  if (flat) {
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = (surface === "sol" ? 1 : -1) * (height / 2 + 0.004);
+  } else ring.position.z = depth / 2 + 0.004;
+  mesh.add(ring);
+}
+
 /** Le GLB peut mettre les données sur le groupe parent. */
 function dataOf(mesh) {
   let data = {};
@@ -224,8 +245,9 @@ function buildModel(root) {
     mesh.userData.box = box;
     if (data.isSpace) {
       state.rooms.push({ name: data.name || "Pièce", min: box.min.clone(), max: box.max.clone() });
-    } else if (ELECTRICAL.has(category)) {
+    } else if (ELECTRICAL.has(category) || data.appareil) {
       elec.add(mesh);
+      markEtat(mesh);
     } else if (category !== "limite") {
       mesh.material = wallMaterials[category] ||= walkMaterial(SWATCH[category] || SWATCH.autre);
       mesh.userData.walk = mesh.material;
@@ -291,7 +313,7 @@ function buildOverview() {
     // Box3 garde les vecteurs qu'on lui donne : sans copie, expandByScalar agrandirait la pièce elle-même.
     const reach = new THREE.Box3(room.min.clone(), room.max.clone()).expandByScalar(0.03);
     for (const m of shown) {
-      if (!m.userData.box.intersectsBox(reach)) continue;
+      if (room.poly ? m.userData.local !== room.name : !m.userData.box.intersectsBox(reach)) continue;
       const part = new THREE.Mesh(m.geometry, material);
       part.position.copy(m.position);
       part.quaternion.copy(m.quaternion);
@@ -315,6 +337,32 @@ const loader = new THREE.ImageLoader();
 const photos = new Map();
 const smalls = new Map();
 const photoUrl = (p) => (/^blob:/.test(p.photo) ? p.photo : dossier + p.photo);
+
+/** Essai depuis la page de relevé : elle envoie la visite et ses photos, rien ne passe par le réseau. */
+function brouillon() {
+  return new Promise((resolve) => {
+    addEventListener("message", (e) => {
+      if (e.source !== parent || !e.data?.brouillon) return;
+      const json = structuredClone(e.data.brouillon);
+      for (const piece of json.releve.pieces) {
+        for (const shot of [piece, ...(piece.autres || [])]) {
+          const file = e.data.photos[shot.photo];
+          shot.photo = file ? URL.createObjectURL(file) : null;
+        }
+      }
+      resolve(json);
+    });
+    parent.postMessage({ visitePrete: true }, "*");
+  });
+}
+
+async function loadModel(name) {
+  // Un .glb est servi comme téléchargement sur certains hébergeurs : le même contenu en JSON passe partout.
+  if (!name.endsWith(".json")) return (await new GLTFLoader().loadAsync(dossier + name)).scene;
+  const { glb } = await (await fetch(dossier + name)).json();
+  const bytes = Uint8Array.from(atob(glb), (c) => c.charCodeAt(0));
+  return (await new GLTFLoader().parseAsync(bytes.buffer, "")).scene;
+}
 
 function toTexture(image) {
   const tex = new THREE.Texture(image);
@@ -563,7 +611,7 @@ function refresh() {
   }
   for (const m of caps.children) m.visible = state.vue !== "plan" || !m.userData.lintel;
   for (const m of elec.children) {
-    m.visible = elecOpacity.value > 0 && !state.hidden.has(m.userData.category) && (visit || onStorey(m.userData.box));
+    m.visible = elecOpacity.value > 0 && !state.hidden.has(m.userData.category) && !state.hiddenEtat.has(m.userData.etat) && (visit || onStorey(m.userData.box));
     const xray = visit ? Boolean(state.room) && m.userData.room === state.room : true;
     m.material = elecMaterial(m.userData.category, xray);
     m.renderOrder = xray ? 3 : 2;
@@ -639,12 +687,14 @@ function openFiche(mesh) {
   const rows = [
     ["Type", deviceType(d) && !/\d x/.test(d.type || "") && !/avec/.test(d.type || "") ? deviceType(d) : d.type || absent],
     ["Circuit", d.circuit || absent],
-    ["Hauteur d'axe", d.height || `${(d.centre.y - floor).toFixed(2)} m`],
+    ["Hauteur d'axe", d.height || `${(d.centre.y - floor).toFixed(2)} m${d.etat && !d.axeSaisi ? " environ" : ""}`],
     ["Pièce", d.room?.name || d.local || absent],
-    ["Repère", d.tag || absent],
+    ...(d.etat ? [["État", d.etat]] : []),
+    ...(d.note ? [["Note", d.note]] : []),
+    ...(d.tag || !d.etat ? [["Repère", d.tag || absent]] : []),
     ["Famille", categoryLabel(d.category)],
   ];
-  $("fiche-nom").textContent = d.name || categoryLabel(d.category);
+  $("fiche-nom").textContent = d.name || d.type || categoryLabel(d.category);
   $("fiche-corps").replaceChildren(
     ...rows.flatMap(([k, v]) => {
       const dt = document.createElement("dt");
@@ -883,12 +933,13 @@ function fillLists() {
         const n = inside.filter((m) => m.userData.category === id).length;
         return n ? `${n} ${n > 1 ? many : one}` : null;
       };
+      const todo = inside.filter((m) => m.userData.etat === "à poser" && m.userData.category !== "chemin").length;
       const li = document.createElement("li");
       const open = document.createElement("button");
       open.type = "button";
       const small = document.createElement("small");
       small.textContent =
-        [count("prise", "prise", "prises"), count("interrupteur", "interrupteur", "interrupteurs"), count("luminaire", "luminaire", "luminaires"), count("tableau", "tableau", "tableaux")]
+        [room.surface && `${room.surface.toFixed(1)} m², hauteur ${room.hauteur.toFixed(2)} m`, count("prise", "prise", "prises"), count("interrupteur", "interrupteur", "interrupteurs"), count("luminaire", "luminaire", "luminaires"), count("tableau", "tableau", "tableaux"), todo && `${todo} à poser`]
           .filter(Boolean)
           .join(", ") || "Rien d'électrique dans le fichier";
       open.append(room.name, small);
@@ -907,25 +958,31 @@ function fillLists() {
       return li;
     }),
   );
+  const layer = (name, colour, count, set, key) => {
+    const label = document.createElement("label");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.checked = true;
+    input.addEventListener("change", () => {
+      set[input.checked ? "delete" : "add"](key);
+      refresh();
+    });
+    const swatch = document.createElement("i");
+    swatch.style.background = colour;
+    const small = document.createElement("small");
+    small.textContent = String(count);
+    const text = document.createElement("span");
+    text.textContent = name;
+    label.append(input, swatch, text, small);
+    return label;
+  };
+  const number = (test) => elec.children.filter((m) => test(m.userData)).length;
+  const etats = ETATS.filter((e) => number((d) => d.etat === e));
   $("calques-liste").replaceChildren(
-    ...CATEGORIES.filter((c) => c.tone === "elec").map((c) => {
-      const label = document.createElement("label");
-      const input = document.createElement("input");
-      input.type = "checkbox";
-      input.checked = true;
-      input.addEventListener("change", () => {
-        state.hidden[input.checked ? "delete" : "add"](c.id);
-        refresh();
-      });
-      const swatch = document.createElement("i");
-      swatch.style.background = SWATCH[c.id];
-      const small = document.createElement("small");
-      small.textContent = String(elec.children.filter((m) => m.userData.category === c.id).length);
-      const name = document.createElement("span");
-      name.textContent = c.id === "chemin" ? "Tubes et chemins de câbles" : c.label;
-      label.append(input, swatch, name, small);
-      return label;
-    }),
+    ...(etats.length > 1 ? etats.map((e) => layer(e[0].toUpperCase() + e.slice(1), ETAT_TEINTE[e] || "#8b98a1", number((d) => d.etat === e && d.category !== "chemin"), state.hiddenEtat, e)) : []),
+    ...CATEGORIES.filter((c) => c.tone === "elec" || number((d) => d.category === c.id)).map((c) =>
+      layer(c.id === "chemin" ? "Tubes et chemins de câbles" : c.id === "autre" ? "Remarques" : c.label, SWATCH[c.id], number((d) => d.category === c.id), state.hidden, c.id),
+    ),
   );
 }
 async function openQr(room) {
@@ -1062,14 +1119,25 @@ addEventListener("hashchange", () => {
 
 async function start() {
   try {
-    const answer = await fetch(`${dossier}visite.json`);
-    if (!answer.ok) throw new Error("Visite introuvable. Vérifie le lien.");
-    state.visite = readVisite(await answer.json());
+    if (location.hash === "#brouillon" && parent !== window) {
+      state.visite = readVisite(await brouillon());
+    } else {
+      const answer = await fetch(`${dossier}visite.json`);
+      if (!answer.ok) throw new Error("Visite introuvable. Vérifie le lien.");
+      state.visite = readVisite(await answer.json());
+    }
     document.title = state.visite.nom;
     $("nom").textContent = state.visite.nom;
     $("note").textContent = state.visite.note;
-    const gltf = await new GLTFLoader().loadAsync(dossier + state.visite.modele);
-    buildModel(gltf.scene);
+    if (state.visite.releve) {
+      const solved = solveReleve(state.visite.releve);
+      const { group, rooms } = sceneFromReleve(solved);
+      state.rooms = rooms;
+      state.visite.points = readVisite({ ...state.visite, points: pointsFromReleve(solved) }).points;
+      buildModel(group);
+    } else {
+      buildModel(await loadModel(state.visite.modele));
+    }
     if (!state.visite.points.length) state.visite.points = readVisite({ modele: "-", points: pointsFromRooms(state.rooms) }).points;
     if (!state.visite.points.length) throw new Error("Ce modèle ne contient ni pièce ni point de visite.");
     state.floorY = state.visite.points[0].y;

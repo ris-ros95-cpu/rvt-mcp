@@ -1,0 +1,778 @@
+{
+ "nom": "Appartement, relevé sur photos",
+ "note": "Appartement inventé. Les murs, les portes et les appareils viennent des photos seules, sans plan ni maquette.",
+ "releve": {
+  "epaisseur": 0.15,
+  "pieces": [
+   {
+    "id": "sejour",
+    "nom": "Séjour et cuisine",
+    "photo": "../demo/sejour-2.jpg",
+    "hauteur": 1.5,
+    "sol": [
+     [
+      0.1165,
+      0.5911
+     ],
+     [
+      0.313,
+      0.6221
+     ],
+     [
+      0.687,
+      0.623
+     ],
+     [
+      0.884,
+      0.5911
+     ]
+    ],
+    "plafond": [
+     0.313,
+     0.416
+    ],
+    "autres": [
+     {
+      "photo": "../demo/sejour-1.jpg",
+      "hauteur": 1.5,
+      "coins": [
+       [
+        0,
+        [
+         0.1343,
+         0.6748
+        ]
+       ],
+       [
+        1,
+        [
+         0.4258,
+         0.6125
+        ]
+       ],
+       [
+        2,
+        [
+         0.6499,
+         0.4492
+        ]
+       ],
+       [
+        3,
+        [
+         0.7996,
+         0.5882
+        ]
+       ]
+      ]
+     },
+     {
+      "photo": "../demo/sejour-3.jpg",
+      "hauteur": 1.5,
+      "coins": [
+       [
+        0,
+        [
+         0.1995,
+         0.5852
+        ]
+       ],
+       [
+        1,
+        [
+         0.3446,
+         0.5741
+        ]
+       ],
+       [
+        2,
+        [
+         0.5684,
+         0.418
+        ]
+       ],
+       [
+        3,
+        [
+         0.8799,
+         0.6807
+        ]
+       ]
+      ]
+     }
+    ],
+    "ouvertures": [
+     {
+      "id": "o1",
+      "type": "passage",
+      "a": [
+       0.4468,
+       0.748
+      ],
+      "b": [
+       0.5479,
+       0.3799
+      ]
+     },
+     {
+      "id": "o2",
+      "type": "fenetre",
+      "a": [
+       0.8828,
+       0.5811
+      ],
+      "b": [
+       0.0469,
+       0.376
+      ],
+      "photo": 1
+     },
+     {
+      "id": "o3",
+      "type": "fenetre",
+      "a": [
+       0.6069,
+       0.6621
+      ],
+      "b": [
+       0.7876,
+       0.375
+      ],
+      "photo": 2
+     }
+    ],
+    "appareils": [
+     {
+      "categorie": "prise",
+      "type": "T13",
+      "etat": "existant",
+      "at": [
+       0.0957,
+       0.6768
+      ],
+      "photo": 1,
+      "circuit": "F2"
+     },
+     {
+      "categorie": "prise",
+      "type": "3 x T13",
+      "etat": "existant",
+      "at": [
+       0.207,
+       0.5586
+      ],
+      "photo": 1,
+      "circuit": "F3"
+     },
+     {
+      "categorie": "prise",
+      "type": "3 x T13",
+      "etat": "existant",
+      "at": [
+       0.3237,
+       0.5547
+      ],
+      "photo": 1,
+      "circuit": "F3"
+     },
+     {
+      "categorie": "prise",
+      "type": "Boîte plaque",
+      "etat": "existant",
+      "at": [
+       0.3789,
+       0.6162
+      ],
+      "photo": 1,
+      "circuit": "F4"
+     },
+     {
+      "categorie": "prise",
+      "type": "T13",
+      "etat": "existant",
+      "at": [
+       0.3809,
+       0.6787
+      ],
+      "circuit": "F2"
+     },
+     {
+      "categorie": "interrupteur",
+      "type": "Schéma 3",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.5737,
+       0.5791
+      ]
+     },
+     {
+      "categorie": "prise",
+      "type": "3 x T13",
+      "etat": "existant",
+      "at": [
+       0.6558,
+       0.6406
+      ],
+      "circuit": "F2"
+     },
+     {
+      "categorie": "prise",
+      "type": "T13",
+      "etat": "existant",
+      "at": [
+       0.0474,
+       0.6885
+      ],
+      "photo": 2,
+      "circuit": "F2"
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.1113,
+       0.4082
+      ]
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.2573,
+       0.3643
+      ]
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.7422,
+       0.3643
+      ]
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.8887,
+       0.4082
+      ]
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.498,
+       0.0313
+      ]
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0,
+       0.3838
+      ]
+     }
+    ]
+   },
+   {
+    "id": "couloir",
+    "nom": "Couloir",
+    "photo": "../demo/couloir-2.jpg",
+    "hauteur": 1.5,
+    "sol": [
+     [
+      0.2235,
+      0.6295
+     ],
+     [
+      0.2808,
+      0.6291
+     ],
+     [
+      0.7188,
+      0.6304
+     ],
+     [
+      0.7766,
+      0.63
+     ]
+    ],
+    "plafond": [
+     0.2236,
+     0.4102
+    ],
+    "autres": [
+     {
+      "photo": "../demo/couloir-1.jpg",
+      "hauteur": 1.5,
+      "coins": [
+       [
+        0,
+        [
+         0.1924,
+         0.7363
+        ]
+       ],
+       [
+        1,
+        [
+         0.3164,
+         0.7334
+        ]
+       ],
+       [
+        2,
+        [
+         0.73,
+         0.5889
+        ]
+       ],
+       [
+        3,
+        [
+         0.7671,
+         0.5879
+        ]
+       ]
+      ]
+     },
+     {
+      "photo": "../demo/couloir-3.jpg",
+      "hauteur": 1.5,
+      "coins": [
+       [
+        0,
+        [
+         0.2314,
+         0.5898
+        ]
+       ],
+       [
+        1,
+        [
+         0.271,
+         0.5889
+        ]
+       ],
+       [
+        2,
+        [
+         0.6904,
+         0.7178
+        ]
+       ],
+       [
+        3,
+        [
+         0.8013,
+         0.7188
+        ]
+       ]
+      ]
+     }
+    ],
+    "ouvertures": [
+     {
+      "id": "o1",
+      "type": "passage",
+      "a": [
+       0.8945,
+       0.8564
+      ],
+      "b": [
+       0.1143,
+       0.2842
+      ]
+     },
+     {
+      "id": "o2",
+      "type": "porte",
+      "a": [
+       0.2148,
+       0.7412
+      ],
+      "b": [
+       0.3042,
+       0.3857
+      ],
+      "photo": 1
+     },
+     {
+      "id": "o3",
+      "type": "porte",
+      "a": [
+       0.4551,
+       0.8594
+      ],
+      "b": [
+       0.6274,
+       0.3232
+      ],
+      "photo": 1
+     },
+     {
+      "id": "o4",
+      "type": "porte",
+      "a": [
+       0.3994,
+       0.8379
+      ],
+      "b": [
+       0.5757,
+       0.2871
+      ],
+      "photo": 2
+     }
+    ],
+    "appareils": [
+     {
+      "categorie": "interrupteur",
+      "type": "Schéma 3",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.1172,
+       0.6572
+      ],
+      "photo": 1
+     },
+     {
+      "categorie": "prise",
+      "type": "T13",
+      "etat": "existant",
+      "at": [
+       0.9443,
+       0.8564
+      ],
+      "photo": 2,
+      "circuit": "F2"
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.2891,
+       0.0664
+      ],
+      "photo": 1
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.7456,
+       0.3525
+      ],
+      "photo": 1
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.7114,
+       0.0654
+      ],
+      "photo": 2
+     }
+    ],
+    "traces": [
+     {
+      "nom": "Chemin de câbles",
+      "type": "200 x 60",
+      "etat": "existant",
+      "points": [
+       [
+        0.2822,
+        0.4209
+       ],
+       [
+        0.5,
+        0.2148
+       ],
+       [
+        0.7183,
+        0.4199
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "chambre",
+    "nom": "Chambre",
+    "photo": "../demo/chambre-1.jpg",
+    "hauteur": 1.5,
+    "sol": [
+     [
+      0.1392,
+      0.6787
+     ],
+     [
+      0.3706,
+      0.6709
+     ],
+     [
+      0.6294,
+      0.6709
+     ],
+     [
+      0.8608,
+      0.6787
+     ]
+    ],
+    "plafond": [
+     0.6294,
+     0.3789
+    ],
+    "ouvertures": [
+     {
+      "id": "o1",
+      "type": "porte",
+      "a": [
+       0.9595,
+       0.7412
+      ],
+      "b": [
+       0.0493,
+       0.3877
+      ]
+     },
+     {
+      "id": "o2",
+      "type": "fenetre",
+      "a": [
+       0.4399,
+       0.5957
+      ],
+      "b": [
+       0.5752,
+       0.3887
+      ]
+     }
+    ],
+    "appareils": [
+     {
+      "categorie": "prise",
+      "type": "T13",
+      "etat": "existant",
+      "at": [
+       0.604,
+       0.6621
+      ],
+      "circuit": "F5"
+     },
+     {
+      "categorie": "prise",
+      "type": "T13",
+      "etat": "existant",
+      "at": [
+       0.8159,
+       0.6738
+      ],
+      "circuit": "F5"
+     },
+     {
+      "categorie": "interrupteur",
+      "type": "Schéma 0",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.9307,
+       0.5752
+      ]
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0,
+       0.1777
+      ]
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.4995,
+       0.2402
+      ]
+     },
+     {
+      "categorie": "prise",
+      "type": "2 x RJ45",
+      "etat": "à poser",
+      "at": [
+       0.7544,
+       0.6924
+      ],
+      "circuit": "Réseau",
+      "axe": 0.3,
+      "note": "Saignée verticale depuis le plafond."
+     }
+    ],
+    "traces": [
+     {
+      "nom": "Tube M25",
+      "etat": "à poser",
+      "circuit": "Réseau",
+      "points": [
+       [
+        0.7544,
+        0.6875
+       ],
+       [
+        0.7544,
+        0.3408
+       ],
+       [
+        0.5859,
+        0.3633
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "eau",
+    "nom": "Salle d'eau",
+    "photo": "../demo/eau-1.jpg",
+    "hauteur": 1.5,
+    "sol": [
+     [
+      0.1138,
+      0.7041
+     ],
+     [
+      0.3955,
+      0.6924
+     ],
+     [
+      0.6255,
+      0.6777
+     ],
+     [
+      0.8657,
+      0.3672
+     ]
+    ],
+    "plafond": [
+     0.625,
+     0.374
+    ],
+    "ouvertures": [
+     {
+      "id": "o1",
+      "type": "porte",
+      "a": [
+       0.9658,
+       0.7422
+      ],
+      "b": [
+       0.0498,
+       0.3877
+      ]
+     }
+    ],
+    "appareils": [
+     {
+      "categorie": "prise",
+      "type": "T13 avec couvercle",
+      "etat": "existant",
+      "at": [
+       0.2256,
+       0.5713
+      ],
+      "circuit": "F6"
+     },
+     {
+      "categorie": "interrupteur",
+      "type": "Schéma 0",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.9346,
+       0.5771
+      ]
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.5347,
+       0.2441
+      ]
+     },
+     {
+      "categorie": "luminaire",
+      "type": "Spot LED",
+      "circuit": "F1",
+      "etat": "existant",
+      "at": [
+       0.9487,
+       0.1855
+      ]
+     }
+    ]
+   }
+  ],
+  "liens": [
+   [
+    [
+     "sejour",
+     "o1"
+    ],
+    [
+     "couloir",
+     "o1"
+    ]
+   ],
+   [
+    [
+     "couloir",
+     "o3"
+    ],
+    [
+     "chambre",
+     "o1"
+    ]
+   ],
+   [
+    [
+     "couloir",
+     "o4"
+    ],
+    [
+     "eau",
+     "o1"
+    ]
+   ]
+  ]
+ }
+}
